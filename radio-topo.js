@@ -2,7 +2,7 @@
 // Os elementos reais são movidos para o topo das telas de jogo e devolvidos ao #topbar quando o jogo de cartas volta.
 (() => {
 'use strict';
-const IDS = ['telaHub', 'telaJogo', 'telaJogos', 'telaBlackjack', 'telaCobrinha', 'telaAnagrama', 'telaMilhao', 'telaRaciocinio', 'telaCelularVelho', 'telaJogosAntigos', 'telaRacha', 'telaBrick', 'telaAqua'];
+const IDS = ['telaHub', 'telaJogo', 'telaJogos', 'telaBlackjack', 'telaCobrinha', 'telaAnagrama', 'telaMilhao', 'telaRaciocinio', 'telaCelularVelho', 'telaJogosAntigos', 'telaRacha', 'telaBrick', 'telaAqua', 'telaTetris', 'telaMemoria'];
 const $ = id => document.getElementById(id);
 const css = document.createElement('style');
 css.textContent = `#radioMini{position:fixed;top:0;left:0;right:0;z-index:400;display:none;flex-wrap:wrap;gap:8px;align-items:stretch;box-sizing:border-box;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px));background:rgba(0,0,0,.88)}
