@@ -27,11 +27,14 @@ css.textContent = `
 .cb-moldura{position:relative;border:6px solid #9bbc0f;box-shadow:0 0 0 4px #306230,6px 6px 0 4px #071f07;background:#9bbc0f}
 .cb-moldura::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(15,56,15,.10) 0 2px,transparent 2px 4px)}
 .cb-tab{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
-.cb-pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:8px;justify-content:center}
-.cb-pad button{font-size:18px;padding:0}.cb-pad .u{grid-column:2}.cb-pad .l{grid-column:1;grid-row:2}.cb-pad .d{grid-column:2;grid-row:2}.cb-pad .r{grid-column:3;grid-row:2}
+.cb-pad{--c:min(25vw,92px);display:grid;grid-template-columns:repeat(3,var(--c));grid-template-rows:repeat(3,var(--c));gap:10px;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}
+.cb-pad button{font-size:30px;padding:0;width:100%;height:100%;touch-action:none;-webkit-tap-highlight-color:transparent}.cb-pad .u{grid-area:1/2}.cb-pad .l{grid-area:2/1}.cb-pad .r{grid-area:2/3}.cb-pad .d{grid-area:3/2}
+.cb-pad .cb-joy{grid-area:2/2;position:relative;background:#306230;border:4px solid #8bac0f;touch-action:none}
+.cb-pad .cb-knob{position:absolute;left:50%;top:50%;width:48%;height:48%;margin:-24% 0 0 -24%;background:#9bbc0f;border:4px solid #cadc9f;box-shadow:0 3px 0 #071f07;pointer-events:none}
+.cb-caixa .cb-joy,.cb-caixa .cb-knob{border-radius:50%!important}
 .cb-res{background:#306230;border:4px solid #9bbc0f;padding:14px;text-align:center;font-size:10px;line-height:2;color:#cadc9f}.cb-res p{margin:4px 0}
 .cb-est{font-size:28px;text-align:center}
-@media(max-height:700px){.cb-pad{grid-template-rows:repeat(2,42px)}}
+@media(pointer:coarse){.cb-moldura{width:min(100%,calc(100vh - 470px));min-width:240px;align-self:center}}
 @media(hover:hover) and (pointer:fine){.cb-pad{display:none}}`;
 document.head.appendChild(css);
 const ov = document.createElement('div'); ov.id = 'telaCobrinha'; ov.className = 'tela-overlay escondido';
@@ -50,7 +53,7 @@ function menu() {
     box.innerHTML = `<div class="cb-topo"><button type="button" class="cb-btn sec" data-a="hub"><i class="fas fa-arrow-left"></i> Menu</button><span>🏆 Recorde: ${rec[cfg.dif] || 0}</span></div>
     <h1>COBRINHA</h1><p class="cb-sub">Coma as maçãs sem bater nas paredes nem em você mesma. A estrela amarela vale mais e some rápido.</p>
     <div class="cb-seg">${difs}</div><button type="button" class="cb-btn big" data-a="jogar">▶ Jogar</button>
-    <p class="cb-sub">Setas ou WASD no teclado; no celular, deslize o dedo no tabuleiro ou use os botões. Espaço pausa.</p>`;
+    <p class="cb-sub">Setas ou WASD no teclado; no celular, deslize o dedo no tabuleiro, arraste o analógico ou use as setas. Espaço pausa.</p>`;
 }
 function novaComida() {
     const livres = []; for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if (!G.cobra.some(s => s.x === x && s.y === y)) livres.push({ x, y });
@@ -65,7 +68,18 @@ function jogar() {
     G.comida = novaComida(); tela = 'jogo';
     box.innerHTML = `<div class="cb-topo"><button type="button" class="cb-btn sec" data-a="sair">✕</button><b>COBRINHA</b><span id="cbPts">⭐ 0</span><button type="button" class="cb-btn sec" data-a="pausa" id="cbPausa">⏸</button></div>
     <div class="cb-moldura"><canvas id="cbTab" class="cb-tab" width="320" height="320"></canvas></div>
-    <div class="cb-pad"><button type="button" class="cb-btn u" data-a="dir" data-v="u">▲</button><button type="button" class="cb-btn l" data-a="dir" data-v="l">◀</button><button type="button" class="cb-btn d" data-a="dir" data-v="d">▼</button><button type="button" class="cb-btn r" data-a="dir" data-v="r">▶</button></div>`;
+    <div class="cb-pad" id="cbPad"><button type="button" class="cb-btn u" data-k="u">▲</button><button type="button" class="cb-btn l" data-k="l">◀</button><div class="cb-joy" id="cbJoy"><div class="cb-knob" id="cbKnob"></div></div><button type="button" class="cb-btn r" data-k="r">▶</button><button type="button" class="cb-btn d" data-k="d">▼</button></div>`;
+    $('cbPad').querySelectorAll('button[data-k]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); virar(b.dataset.k); }));
+    const jy = $('cbJoy'), kn = $('cbKnob'); let jid = null, ultK = null;
+    const mover = e => {
+        const r = jy.getBoundingClientRect(), R = r.width / 2; let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R); const m = Math.hypot(dx, dy) || 1, lim = R * .55;
+        if (m > R * .3) { const k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'); if (k !== ultK) { ultK = k; virar(k); } }
+        if (m > lim) { dx = dx / m * lim; dy = dy / m * lim; } kn.style.transform = `translate(${dx}px,${dy}px)`;
+    };
+    const soltar = () => { jid = null; ultK = null; kn.style.transform = ''; };
+    jy.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; try { jy.setPointerCapture(jid); } catch (x) {} mover(e); });
+    jy.addEventListener('pointermove', e => { if (e.pointerId === jid) mover(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => jy.addEventListener(t, soltar));
     const cv = $('cbTab'); let t0 = null;
     cv.addEventListener('touchstart', e => { t0 = e.touches[0]; }, { passive: true });
     cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
