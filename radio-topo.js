@@ -2,14 +2,14 @@
 // Os elementos reais são movidos para o topo das telas de jogo e devolvidos ao #topbar quando o jogo de cartas volta.
 (() => {
 'use strict';
-const IDS = ['telaHub', 'telaJogo', 'telaJogos', 'telaBlackjack', 'telaCobrinha', 'telaAnagrama', 'telaMilhao', 'telaRaciocinio', 'telaCelularVelho', 'telaJogosAntigos', 'telaRacha', 'telaBrick', 'telaAqua', 'telaTetris', 'telaMemoria'];
+const IDS = ['telaJogos', 'telaBlackjack', 'telaCobrinha', 'telaBrick', 'telaTetris', 'telaAnagrama', 'telaMilhao', 'telaRacha', 'telaAqua', 'telaMemoria']; // só DENTRO dos jogos (menus e categorias ficam sem a barra)
 const $ = id => document.getElementById(id);
 const css = document.createElement('style');
 css.textContent = `#radioMini{position:fixed;top:0;left:0;right:0;z-index:400;display:none;flex-wrap:wrap;gap:8px;align-items:stretch;box-sizing:border-box;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px));background:rgba(0,0,0,.88)}
 #radioMini #radio{max-width:100%}
 @media(max-width:768px){#radioMini{gap:4px;padding-bottom:2px}#radioMini #radio{width:100%}}
 body.com-radio #radioMini{display:flex}
-body.com-radio .tela-overlay:not(#telaHub){padding-top:calc(var(--rh,86px) + 8px)}`;
+body.com-radio .tela-overlay{padding-top:calc(var(--rh,86px) + 8px)}`;
 document.head.appendChild(css);
 const bar = document.createElement('div'); bar.id = 'radioMini'; document.body.appendChild(bar);
 const radio = $('radio'), vol = $('controleVolume'), topbar = $('topbar');
