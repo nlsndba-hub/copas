@@ -24,3 +24,20 @@ setInterval(() => {
     if (vis) { const h = bar.offsetHeight; if (h && document.body.style.getPropertyValue('--rh') !== h + 'px') document.body.style.setProperty('--rh', h + 'px'); }
 }, 300);
 })();
+
+// BOTÃO DE TELA CHEIA — canto inferior direito, em qualquer tela do app.
+(() => {
+const de = document.documentElement, pode = !!(de.requestFullscreen || de.webkitRequestFullscreen);
+if (!pode) return;
+const st = document.createElement('style');
+st.textContent = `#btnTelaCheia{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:900;width:44px;height:44px;border-radius:50%;border:2px solid #c8a64b;background:rgba(0,0,0,.72);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;opacity:.8;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#btnTelaCheia:active{transform:scale(.92);opacity:1}`;
+document.head.appendChild(st);
+const b = document.createElement('button'); b.type = 'button'; b.id = 'btnTelaCheia'; b.setAttribute('aria-label', 'Tela cheia'); b.title = 'Tela cheia';
+const ico = () => { const on = document.fullscreenElement || document.webkitFullscreenElement; b.innerHTML = `<i class="fas fa-${on ? 'compress' : 'expand'}"></i>`; };
+b.onclick = () => {
+    const on = document.fullscreenElement || document.webkitFullscreenElement;
+    try { if (on) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else (de.requestFullscreen || de.webkitRequestFullscreen).call(de); } catch (e) {}
+};
+['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, ico));
+ico(); document.body.appendChild(b);
+})();

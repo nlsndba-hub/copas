@@ -26,7 +26,10 @@ css.textContent = `
 .bk-moldura{position:relative;border:6px solid #9bbc0f;box-shadow:0 0 0 4px #306230,6px 6px 0 4px #071f07;background:#9bbc0f}
 .bk-moldura::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(15,56,15,.10) 0 2px,transparent 2px 4px)}
 .bk-tab{width:100%;aspect-ratio:3/4;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
-.bk-ctl{display:flex;gap:10px}.bk-ctl .bk-btn{flex:1;font-size:22px;padding:14px 4px}.bk-ctl .bk-btn.mid{flex:1.6;font-size:11px}
+.bk-ctl{display:flex;gap:10px;align-items:stretch}.bk-ctl .bk-btn{font-size:11px;padding:14px 8px;flex:0 0 28%}
+.bk-joy{flex:1;position:relative;height:64px;background:#306230;border:4px solid #8bac0f;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:32px!important}
+.bk-joy::before{content:'◀';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;color:#8bac0f}.bk-joy::after{content:'▶';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:#8bac0f}
+.bk-knob{position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:#9bbc0f;border:4px solid #cadc9f;box-shadow:0 3px 0 #071f07;pointer-events:none;border-radius:50%!important}
 .bk-res{background:#306230;border:4px solid #9bbc0f;padding:14px;text-align:center;font-size:10px;line-height:2;color:#cadc9f}.bk-res p{margin:4px 0}
 .bk-est{font-size:28px;text-align:center}
 @media(pointer:coarse){.bk-moldura{width:min(100%,calc((100vh - 400px) * .75));min-width:230px;align-self:center}}
@@ -47,7 +50,7 @@ function menu() {
     box.innerHTML = `<div class="bk-topo"><button type="button" class="bk-btn sec" data-a="hub"><i class="fas fa-arrow-left"></i> Menu</button><span>🏆 Recorde: ${rec[cfg.dif] || 0}</span></div>
     <h1>QUEBRA-BLOCOS</h1><p class="bk-sub">Rebata a bola com a raquete e quebre os blocos. Novas fileiras descem com o tempo: não deixe chegar na raquete! Pegue as cápsulas: W alarga, M multiplica as bolas, S desacelera.</p>
     <div class="bk-seg">${difs}</div><button type="button" class="bk-btn big" data-a="jogar">▶ Jogar</button>
-    <p class="bk-sub">Arraste o dedo (ou mouse) no tabuleiro, use ◀ ▶ na tela ou as setas/A/D. Toque, clique ou Espaço lança a bola. P pausa.</p>`;
+    <p class="bk-sub">Arraste o dedo (ou mouse) no tabuleiro, use o analógico na tela (quanto mais para o lado, mais rápido) ou as setas/A/D. Toque, clique ou Espaço lança a bola. P pausa.</p>`;
 }
 function linha(nivel) {
     const r = [], hp2 = Math.min(.45, .08 + nivel * .05), gap = Math.floor(Math.random() * COLS);
@@ -55,7 +58,7 @@ function linha(nivel) {
     return r;
 }
 function novoJogo() {
-    G = { blocos: [], bolas: [], caps: [], parts: [], px: W / 2, alvo: W / 2, pw: 44, pwT: 0, lentoT: 0, vidas: 3, pts: 0, nivel: 1, quebrados: 0, push: 0, pausa: false, fim: false, on: true, ult: 0, flash: 0, ini: DIF[cfg.dif].v };
+    G = { blocos: [], bolas: [], caps: [], parts: [], px: W / 2, alvo: W / 2, pw: 44, pwT: 0, lentoT: 0, vidas: 3, pts: 0, nivel: 1, quebrados: 0, push: 0, joy: 0, pausa: false, fim: false, on: true, ult: 0, flash: 0, ini: DIF[cfg.dif].v };
     for (let r = 0; r < 5; r++) linha(1).forEach(b => G.blocos.push({ c: b.c, r, hp: b.hp }));
     prender();
 }
@@ -64,11 +67,13 @@ function jogar() {
     ls.set('bkCfg', cfg); parar(); novoJogo(); tela = 'jogo';
     box.innerHTML = `<div class="bk-topo"><button type="button" class="bk-btn sec" data-a="sair">✕</button><b>BLOCOS</b><span id="bkInfo">⭐ 0 ♥3</span><button type="button" class="bk-btn sec" data-a="pausa" id="bkPausa">⏸</button></div>
     <div class="bk-moldura"><canvas id="bkTab" class="bk-tab" width="${W}" height="${H}"></canvas></div>
-    <div class="bk-ctl"><button type="button" class="bk-btn" data-k="l">◀</button><button type="button" class="bk-btn mid" data-a="lancar">Lançar</button><button type="button" class="bk-btn" data-k="r">▶</button></div>`;
-    box.querySelectorAll('button[data-k]').forEach(b => {
-        const k = b.dataset.k, on = e => { e.preventDefault(); teclas[k] = 1; b.classList.add('p'); try { b.setPointerCapture(e.pointerId); } catch (x) {} }, off = () => { teclas[k] = 0; b.classList.remove('p'); };
-        b.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, off));
-    });
+    <div class="bk-ctl"><div class="bk-joy" id="bkJoy"><div class="bk-knob" id="bkKnob"></div></div><button type="button" class="bk-btn" data-a="lancar">Lançar</button></div>`;
+    const jy = $('bkJoy'), kn = $('bkKnob'); let jid = null;
+    const mj = e => { const r = jy.getBoundingClientRect(), R = r.width / 2 - 8; let d = (e.clientX - (r.left + r.width / 2)) / R; d = Math.max(-1, Math.min(1, d)); G.joy = Math.abs(d) < .06 ? 0 : Math.sign(d) * Math.pow(Math.abs(d), .8); kn.style.transform = `translateX(${d * R}px)`; };
+    const sj = () => { jid = null; if (G) G.joy = 0; kn.style.transform = ''; };
+    jy.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; try { jy.setPointerCapture(jid); } catch (x) {} mj(e); lancar(); });
+    jy.addEventListener('pointermove', e => { if (e.pointerId === jid) mj(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => jy.addEventListener(t, sj));
     const cv = $('bkTab'), mv = e => { const r = cv.getBoundingClientRect(); G.alvo = (e.clientX - r.left) / r.width * W; };
     cv.addEventListener('pointerdown', e => { e.preventDefault(); mv(e); lancar(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
     cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) mv(e); });
@@ -91,9 +96,10 @@ function pushLinha() {
     const lim = Math.floor((PY - 14 - TOP) / BH); if (G.blocos.some(b => b.r >= lim)) fimJogo();
 }
 function passo(dt) {
-    const v = 260 * dt, dir = (teclas.r || teclas.d ? 1 : 0) - (teclas.l || teclas.a ? 1 : 0);
-    if (dir) G.alvo = G.px + dir * 40;
-    const dx = G.alvo - G.px; G.px += Math.max(-v * 1.7, Math.min(v * 1.7, dx)); G.px = Math.max(G.pw / 2, Math.min(W - G.pw / 2, G.px));
+    const dir = (teclas.r ? 1 : 0) - (teclas.l ? 1 : 0), VM = 620 * dt;
+    if (dir) { G.px += dir * VM; G.alvo = G.px; } else if (G.joy) { G.px += G.joy * VM * 1.15; G.alvo = G.px; }
+    else { const dx = G.alvo - G.px; G.px += Math.max(-VM * 2, Math.min(VM * 2, dx)); }
+    G.px = Math.max(G.pw / 2, Math.min(W - G.pw / 2, G.px)); G.alvo = Math.max(G.pw / 2, Math.min(W - G.pw / 2, G.alvo));
     if (G.pwT > 0 && (G.pwT -= dt) <= 0) G.pw = 44; if (G.lentoT > 0) G.lentoT -= dt;
     const alvoW = G.pwT > 0 ? 70 : 44; G.pw += (alvoW - G.pw) * Math.min(1, dt * 10);
     G.push += dt; const pi = DIF[cfg.dif].push * (G.bolas.some(b => !b.presa) ? 1 : 1e9);

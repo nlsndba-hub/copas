@@ -126,7 +126,7 @@ function sim(dt) {
         if (r.st) continue;
         G.pegs.forEach((p, i) => {
             const dx = r.x - p.x, flat = Math.abs(Math.sin(r.th)) < .5, alinh = Math.abs(dx) < G.d.tol;
-            if (flat && alinh && r.y > p.top - 4) {
+            if (flat && alinh && r.y > p.top - 32) {
                 if (r.y > p.top + 5 && r.vy >= 0 && r.y < FLOOR - 4 - p.n * TH + 40) return captura(r, i);
                 return;
             }
