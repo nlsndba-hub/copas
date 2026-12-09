@@ -3,85 +3,8 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const TEMAS = {
-filmes: { n: 'Filmes', i: '🎬', l: [
-"Cidade de Deus|2002|Favela carioca de Buscapé e Zé Pequeno","Tropa de Elite|2007|Capitão Nascimento e o BOPE","Central do Brasil|1998|Dora e o menino Josué",
-"O Auto da Compadecida|2000|João Grilo e Chicó","Minha Mãe é uma Peça|2013|Dona Hermínia, vivida por Paulo Gustavo","De Volta para o Futuro|1985|DeLorean que viaja no tempo",
-"Titanic|1997|Jack, Rose e o iceberg","O Rei Leão|1994|Simba, Mufasa e Hakuna Matata","Toy Story|1995|Woody e Buzz Lightyear","Esqueceram de Mim|1990|Kevin sozinho em casa no Natal",
-"Curtindo a Vida Adoidado|1986|Ferris Bueller matando aula","Os Goonies|1985|Turma atrás do tesouro do pirata Willy Caolho","Procurando Nemo|2003|Peixe-palhaço perdido e Dory","Jurassic Park|1993|Dinossauros em uma ilha",
-"Divertida Mente|2015|Alegria, Tristeza e Raiva na cabeça de Riley","Ainda Estou Aqui|2024|Fernanda Torres, Oscar de filme internacional","Bacurau|2019|Povoado do sertão que se defende","Os Caça-Fantasmas|1984|Quem você vai chamar?",
-"Carandiru|2003|Filme sobre o presídio paulistano","Os Vingadores|2012|Heróis da Marvel reunidos","Karatê Kid|1984|Daniel San e o Sr. Miyagi" ]},
-novelas: { n: 'Novelas', i: '📺', l: [
-"Vale Tudo|1988|Quem matou Odete Roitman?","Roque Santeiro|1985|Sinhozinho Malta e a cidade de Asa Branca","Pantanal|1990|Juma Marruá e o Velho do Rio","O Clone|2001|Jade, Lucas e o Marrocos",
-"Avenida Brasil|2012|Carminha, Nina e o lixão","Renascer|1993|José Inocêncio e as terras de cacau","Mulheres de Areia|1993|As gêmeas Ruth e Raquel","Terra Nostra|1999|Imigrantes italianos no café",
-"A Usurpadora|1998|Paola e Paulina, no SBT","Carrossel|2012|Turma da professora Helena, no SBT","Chiquititas|1997|Órfãs do Raio de Luz, no SBT","América|2005|Sol e Tarso, sonho americano",
-"Senhora do Destino|2004|Nazaré Tedesco, a vilã","Fina Estampa|2011|Griselda, a Pereirão","Império|2014|Comendador José Alfredo","Laços de Família|2000|Helena, Camila e a leucemia",
-"Cheias de Charme|2012|As empreguetes","Páginas da Vida|2006|Manoel Carlos e a menina Clara" ]},
-times: { n: 'Times e Futebol', i: '⚽', l: [
-"Flamengo|1981|Zico e o título mundial","Corinthians|2012|Mundial sobre o Chelsea","Palmeiras|1999|Libertadores com Marcos no gol","São Paulo|1992|Bicampeão mundial de Raí",
-"Santos|2011|Libertadores de Neymar e Ganso","Fluminense|2023|Primeira Libertadores do Tricolor","Vasco da Gama|1998|Libertadores de Juninho Pernambucano","Botafogo|2024|Libertadores e Brasileirão",
-"Grêmio|1995|Libertadores com Felipão","Internacional|2006|Mundial sobre o Barcelona","Atlético Mineiro|2013|Libertadores nos pênaltis","Cruzeiro|1997|Libertadores da Raposa",
-"Athletico Paranaense|2018|Campeão da Sul-Americana","Seleção Brasileira|1994|Tetra nos EUA com Romário","Sport Recife|1987|Campeão brasileiro, Leão da Ilha","Coritiba|1985|Brasileirão do Coxa-Branca" ]},
-brincadeiras: { n: 'Brincadeiras de Criança', i: '🪀', l: [
-"Pega-pega||Quem é pego vira o pegador","Esconde-esconde||Conta até dez e procura","Amarelinha||Pular nos quadrados desenhados no chão","Pular corda||Duas batem e uma pula",
-"Queimada||Bola que elimina quem for atingido","Cabra-cega||Venda nos olhos para achar os amigos","Bola de gude||Bolinhas de vidro no chão de terra","Elástico||Pular com elástico preso às pernas",
-"Telefone sem fio||Mensagem que muda a cada ouvido","Batata quente||Objeto passado até a música parar","Mãe da rua||Atravessar sem ser pego","Barra-bandeira||Dois times e um lenço no meio",
-"Jogo da velha||Três em linha, X e O","Ciranda cirandinha||Roda cantada de mãos dadas","Peteca||Rebater com a palma da mão","Bambolê||Arco girando na cintura",
-"Dança das cadeiras||Sempre falta uma quando a música para","Cinco Marias||Saquinhos ou pedrinhas jogados para o alto","Passa anel||Mãos juntas escondendo o anel","Corre cotia||Cantiga com lenço jogado atrás" ]},
-desenhos: { n: 'Desenhos e TV Infantil', i: '🧸', l: [
-"Chaves|1984|Menino do barril, no SBT","Castelo Rá-Tim-Bum|1994|Nino, o aprendiz de feiticeiro","Xou da Xuxa|1986|Programa infantil da rainha dos baixinhos","Cavaleiros do Zodíaco|1994|Seiya e a armadura de Pégaso",
-"Caverna do Dragão|1983|Seis jovens e o Mestre dos Magos","He-Man|1983|Eu tenho a força!","Thundercats|1985|Leão-O e a Espada de Prognóstico","Os Simpsons|1989|Família de Springfield",
-"Pokémon|1997|Ash e Pikachu","Bob Esponja|1999|Mora num abacaxi no fundo do mar","Hora de Aventura|2010|Finn e Jake","Galinha Pintadinha|2006|Fenômeno do YouTube infantil",
-"TV Colosso|1993|Gato Gatíneo e o Calçolas","Turma do Balão Mágico|1983|Grupo infantil de música dos anos 80","Cocoricó|1996|Seriado de bichos na TV Cultura","Peppa Pig|2004|Porquinha britânica que ama poças de lama",
-"Os Padrinhos Mágicos|2001|Timmy Turner e as varinhas","Patrulha Canina|2013|Chase, Marshall e Skye" ]},
-musica: { n: 'Música Brasileira', i: '🎵', l: [
-"Legião Urbana|1985|Banda de Renato Russo, de Brasília","Os Paralamas do Sucesso|1983|Banda de Herbert Vianna","Barão Vermelho|1982|Primeira banda de Cazuza","Capital Inicial|1982|Banda de Dinho Ouro Preto",
-"Engenheiros do Hawaii|1985|Banda gaúcha de Humberto Gessinger","Raimundos|1994|Punk com forró","Charlie Brown Jr|1992|Banda de Chorão, de Santos","Skank|1992|Banda mineira de Samuel Rosa",
-"Los Hermanos|1999|Banda do hit Anna Júlia","Mamonas Assassinas|1995|Pelados em Santos","Sandy e Júnior|1998|Dupla de irmãos","É o Tchan|1995|Grupo da Dança da Garrafa",
-"Banda Calypso|1999|Joelma e Chimbinha","Zeca Pagodinho|1986|Deixa a vida me levar","Marília Mendonça|2015|Rainha da sofrência","Anitta|2013|Show das Poderosas",
-"Michel Teló|2011|Ai Se Eu Te Pego","Planet Hemp|1995|Banda de Marcelo D2","Chitãozinho e Xororó|1990|Dupla de Evidências","Cazuza|1985|Exagerado",
-"Ivete Sangalo|1999|Ex-vocalista da Banda Eva","Luan Santana|2009|Meteoro" ]},
-games: { n: 'Videogames', i: '🎮', l: [
-"Super Mario|1985|Encanador que salva a Princesa Peach","Mortal Kombat|1992|Fatality!","Street Fighter|1991|Hadouken, Ryu e Ken","Pac-Man|1980|Come bolinhas fugindo dos fantasmas",
-"Donkey Kong|1981|Macaco que joga barris","Crash Bandicoot|1996|Marsupial do PlayStation","Minecraft|2011|Cubos e creepers","Fortnite|2017|Battle royale com construção",
-"Free Fire|2017|Battle royale muito popular no Brasil","Among Us|2018|Quem é o impostor?","Counter-Strike|1999|Terroristas contra antiterroristas","League of Legends|2009|MOBA com campeões e Summoners Rift",
-"Candy Crush|2012|Combinar doces no celular","Angry Birds|2009|Pássaros contra porcos","Pokémon Go|2016|Caçar monstrinhos na rua","Tetris|1984|Blocos que caem e encaixam",
-"Mega Drive|1988|Console da Sega, de Sonic","Super Nintendo|1990|Console de Super Mario World","Game Boy|1989|Portátil da Nintendo","Master System|1986|Console da Sega, de Alex Kidd","PlayStation|1994|Console da Sony" ]},
-personagens: { n: 'Personagens', i: '🦸', l: [
-"Seu Madruga||Vizinho do Chaves que deve o aluguel","Chapolin Colorado||Não contavam com minha astúcia","Dona Florinda||Mãe do Quico, apaixonada pelo professor","Professor Girafales||Mestre da escolinha da Vila",
-"Cebolinha||Troca o R pelo L, da Turma da Mônica","Chico Bento||Caipira da Turma da Mônica","Saci Pererê||Lenda de uma perna só e gorro vermelho","Curupira||Protetor da mata de pés virados",
-"Mula sem Cabeça||Lenda com fogo saindo do pescoço","Harry Potter|1997|Menino bruxo da cicatriz","Hermione Granger|1997|Melhor amiga do bruxo","Jack Sparrow|2003|Capitão pirata do Caribe",
-"Darth Vader|1977|Eu sou seu pai","Buzz Lightyear|1995|Ao infinito e além","Homem-Aranha||Peter Parker, o amigão da vizinhança","Mulher-Maravilha||Amazona Diana",
-"Capitão América||Escudo e super-soldado","Mestre dos Magos|1983|Guia dos jovens da Caverna do Dragão" ]},
-tv: { n: 'Programas de TV', i: '📡', l: [
-"Domingão do Faustão|1989|Auditório de domingo da Globo","Casseta e Planeta|1992|Urgente! Humor da Globo","TV Pirata|1988|Humor da Globo dos anos 80","Show do Milhão|1999|Silvio Santos e a pergunta do milhão",
-"Big Brother Brasil|2002|Confinamento e paredão","Zorra Total|1999|Humor da Globo aos sábados","A Praça é Nossa|1987|Humor do SBT, Carlos Alberto de Nóbrega","Sai de Baixo|1996|Sitcom de Caco Antibes",
-"Malhação|1995|Novela jovem da Globo","Pânico na TV|2003|Humor da RedeTV","MasterChef Brasil|2014|Competição de cozinha da Band","The Voice Brasil|2012|Cadeiras que giram",
-"Linha Direta|1999|Casos reais de crimes","Câmera Café|2003|Escritório em um café","Tela Quente|1985|Filme das noites de segunda","Sessão da Tarde|1974|Filmes depois do almoço",
-"Altas Horas|2000|Serginho Groisman, nas madrugadas","Programa do Jô|2000|Entrevistas com o Gordo no sofá","A Fazenda|2009|Reality rural da Record","Fantástico|1973|A Show da Vida, aos domingos","Mais Você|1999|Ana Maria Braga e Louro José" ]},
-comidas: { n: 'Comidas e Guloseimas', i: '🍫', l: [
-"Brigadeiro||Doce de festa de leite condensado","Pão de Queijo||Mineirice de polvilho","Feijoada||Feijão preto com carnes, no sábado","Coxinha||Salgado em formato de gota",
-"Acarajé||Bolinho baiano frito no dendê","Pudim de Leite||Sobremesa com calda de caramelo","Pé de Moleque||Doce crocante de amendoim","Quindim||Doce amarelo de gema e coco",
-"Paçoca||Doce esfarelado de amendoim","Moqueca||Peixe com leite de coco e dendê","Baião de Dois||Arroz e feijão-de-corda nordestino","Bolinho de Chuva||Frito com açúcar e canela",
-"Toddynho||Achocolatado de caixinha na lancheira","Danoninho||Sobremesa de morango das crianças","Sonho de Valsa||Bombom do bem-casado","Chokito||Barra de chocolate com caramelo",
-"Guaraná Antarctica||Refrigerante com um guarani","Tubaína||Refrigerante de festa antiga","Ki-Suco||Pó para fazer suco","Maria-mole||Doce branco coberto de coco" ]},
-nostalgia: { n: 'Internet e Nostalgia', i: '📱', l: [
-"Orkut|2004|Rede dos scraps e comunidades","MSN Messenger|1999|Bate-papo com nudge","Fotolog|2002|Rede de fotos dos anos 2000","Tamagotchi|1996|Bichinho virtual de chaveiro",
-"Orelhão||Telefone público em forma de concha","Fita Cassete||Gravava músicas do rádio","Videolocadora||Alugava filmes em VHS","Walkman|1979|Tocador portátil de fitas",
-"Discman|1984|Tocador portátil de CD","Bate-papo UOL|1996|Salas de conversa da internet","Napster|1999|Baixava músicas pelo computador","YouTube|2005|Vídeos para todo mundo",
-"Instagram|2010|Fotos e stories","WhatsApp|2009|Mensagens com o ícone verde","TikTok|2016|Vídeos curtos e dancinhas","Telegram|2013|App de mensagens do aviãozinho de papel",
-"Discord|2015|Chat de jogadores","Facebook|2004|Rede de Mark Zuckerberg","Netflix||Streaming vermelho, no Brasil desde 2011","Spotify|2008|Streaming verde de música","Lan House||Jogar em rede por hora" ]},
-esporte: { n: 'Esportistas', i: '🏅', l: [
-"Ayrton Senna|1988|Primeiro título mundial de Fórmula 1","Romário|1994|Craque do Tetra","Ronaldo Fenômeno|2002|Artilheiro do Penta","Ronaldinho Gaúcho|2005|Bola de Ouro",
-"Gustavo Kuerten|1997|Guga, campeão em Roland Garros","Oscar Schmidt|1987|Mão Santa do basquete","Cesar Cielo|2008|Ouro nos 50m livres em Pequim","Rebeca Andrade|2024|Ouro no solo em Paris",
-"Gabriel Medina|2014|Primeiro título mundial de surfe","Daiane dos Santos|2003|Campeã mundial no solo, do duplo twist","Sócrates|1982|Doutor da Democracia Corinthiana","Taffarel|1994|Goleiro do Tetra",
-"Rogério Ceni|2005|Goleiro artilheiro do São Paulo","Bebeto|1994|Embalando o bebê na comemoração","Vinícius Júnior|2024|Melhor do mundo pela FIFA","Neymar Júnior|2013|Estreou no Barcelona",
-"Felipe Massa|2008|Quase campeão em Interlagos","Rubens Barrichello|2002|Vice-campeão pela Ferrari" ]},
-lugares: { n: 'Lugares do Brasil', i: '🗺️', l: [
-"Cristo Redentor|2007|Uma das Sete Maravilhas modernas","Pão de Açúcar||Bondinho no Rio de Janeiro","Foz do Iguaçu||Cataratas na fronteira com Argentina","Fernando de Noronha||Arquipélago de Pernambuco",
-"Lençóis Maranhenses||Dunas brancas e lagoas","Jericoacoara||Vilarejo cearense de dunas e pôr do sol","Copacabana||Calçadão famoso do Rio","Maracanã|2014|Palco da final da Copa",
-"Beto Carrero World|1991|Parque de Penha, em Santa Catarina","Hopi Hari|1999|Parque de Vinhedo, em São Paulo","Playcenter|1973|Parque de diversões paulistano","Pelourinho||Centro histórico de Salvador",
-"Chapada Diamantina||Serras e cachoeiras na Bahia","Gramado||Cidade serrana do Natal Luz","Porto de Galinhas||Piscinas naturais de Pernambuco","Ouro Preto||Cidade barroca mineira","Paraty||Centro histórico e baía no Rio","Florianópolis||Ilha da Magia" ]}
+const TEMAS = { comuns: { n: 'Palavras', i: '🔀', l: [
+"Casa||Onde a gente mora","Carro||Tem quatro rodas e motor","Bola||Redonda, usada no futebol","Gato||Bichano que mia","Cachorro||Melhor amigo do homem","Mesa||Onde se faz a refeição","Cadeira||Para sentar","Janela||Abre para ver a rua","Porta||Entrada da casa","Livro||Tem páginas para ler","Caderno||Usado na escola para escrever","Lápis||Escreve e dá para apagar","Escola||Lugar de estudar","Amigo||Companheiro de confiança","Família||Pai, mãe e filhos","Criança||Pessoa pequena","Menino||Garoto","Menina||Garota","Mulher||Pessoa adulta do sexo feminino","Homem||Pessoa adulta do sexo masculino","Trabalho||Emprego, ofício","Dinheiro||Usado para comprar coisas","Banco||Guarda o dinheiro","Praia||Areia e mar","Mar||Água salgada e grande","Rio||Água que corre para o mar","Chuva||Cai das nuvens","Sol||Brilha de dia","Lua||Brilha à noite","Estrela||Pontinho brilhante no céu","Nuvem||Branca, fica no céu","Vento||Ar em movimento","Fogo||Queima e dá calor","Terra||Nosso planeta","Árvore||Tem tronco, galhos e folhas","Flor||Enfeita o jardim","Jardim||Lugar de plantas e flores","Folha||Parte verde da planta","Fruta||Banana, maçã e uva","Banana||Fruta amarela","Laranja||Fruta que vira suco","Maçã||Fruta vermelha ou verde","Uva||Fruta que vira vinho","Limão||Fruta azeda","Abacaxi||Fruta com coroa","Melancia||Fruta grande, verde por fora e vermelha por dentro","Morango||Fruta vermelha e pequena","Tomate||Vermelho, vai na salada","Batata||Pode ser frita ou cozida","Cenoura||Legume laranja","Cebola||Faz chorar quando corta","Alface||Folha da salada","Arroz||Acompanha o feijão","Feijão||Prato básico do brasileiro","Carne||Vem do boi","Frango||Ave assada ou frita","Peixe||Vive na água","Ovo||A galinha põe","Leite||Vem da vaca","Queijo||Feito de leite","Manteiga||Passa-se no pão","Pão||Vem da padaria","Bolo||Tem velinhas no aniversário","Doce||Contrário de salgado","Chocolate||Feito de cacau","Sorvete||Gelado, vem na casquinha","Café||Bebida quente da manhã","Suco||Bebida de fruta","Água||Mata a sede","Cerveja||Bebida do churrasco","Pizza||Redonda, vem em fatias","Macarrão||Massa com molho","Sopa||Prato quente de colher","Salada||Prato de verduras","Farinha||Pó para fazer bolo e pão","Açúcar||Deixa tudo doce","Sal||Tempero básico","Prato||Onde se serve a comida","Copo||Para beber","Garfo||Talher de pontas","Faca||Talher que corta","Colher||Talher para sopa","Panela||Para cozinhar","Fogão||Tem bocas e forno","Geladeira||Mantém os alimentos frios","Cama||Para dormir","Travesseiro||Apoia a cabeça na cama","Cobertor||Esquenta no frio","Banho||Tomado no chuveiro","Toalha||Seca o corpo","Sabonete||Limpa no banho","Camisa||Roupa do tronco com botões","Calça||Cobre as pernas","Sapato||Vai nos pés","Chinelo||Calçado aberto de praia","Meia||Vai dentro do sapato","Chapéu||Protege a cabeça do sol","Óculos||Ajuda a enxergar","Relógio||Mostra as horas","Celular||Telefone de bolso","Telefone||Serve para ligar","Computador||Tem teclado e mouse","Televisão||Passa novela e jogo","Rádio||Toca música no ar","Música||Tem melodia e letra","Dança||Movimento no ritmo","Festa||Tem bolo, música e convidados","Presente||Se ganha no aniversário","Natal||Festa de 25 de dezembro","Viagem||Passeio para longe","Avião||Voa com passageiros","Ônibus||Transporte coletivo da cidade","Bicicleta||Duas rodas e pedais","Moto||Duas rodas e motor","Caminhão||Carrega cargas pesadas","Estrada||Caminho para os carros","Cidade||Tem ruas e prédios","Rua||Onde passam os carros","Praça||Tem bancos e pombos","Mercado||Onde se faz compras de comida","Padaria||Vende pão fresquinho","Farmácia||Vende remédios","Hospital||Onde ficam os doentes","Médico||Cuida da saúde","Professor||Dá aula","Cantor||Quem canta","Futebol||Esporte com dois gols","Goleiro||Defende o gol","Jogador||Quem joga","Time||Grupo que joga junto","Campeão||Quem ganha o título","Cavalo||Animal que se monta","Vaca||Dá leite","Porco||Animal da fazenda que faz oinc","Galinha||Põe ovos","Macaco||Gosta de banana","Coelho||Orelhas grandes e pula","Elefante||Tem tromba","Leão||O rei da selva","Tartaruga||Tem casco e anda devagar","Borboleta||Inseto de asas coloridas","Formiga||Inseto pequenininho que carrega folhas","Abelha||Faz mel","Passarinho||Pequena ave que canta","Coração||Bate no peito","Cabeça||Fica em cima do pescoço","Sorriso||Mostra os dentes quando se está feliz","Beijo||Demonstração de carinho com os lábios","Amor||Sentimento de carinho","Saudade||Falta de alguém querido","Alegria||Sentimento de felicidade","Sonho||Vem enquanto se dorme","Segredo||Não se conta a ninguém","Semana||Tem sete dias","Domingo||Dia de descanso","Sábado||Dia antes do domingo","Manhã||Parte do dia depois do amanhecer","Noite||Quando escurece" ]}
 };
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
 const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -90,7 +13,7 @@ const RODADAS = 10;
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let cfg = Object.assign({ tema: 'misto', dif: 'normal', modo: 'pal' }, ls.get('anagCfg', {}));
 if (cfg.modo !== 'pal' && cfg.modo !== 'cla') cfg.modo = 'pal';
-if (cfg.tema !== 'misto' && !TEMAS[cfg.tema]) cfg.tema = 'misto';
+cfg.tema = 'misto';
 if (!DIF[cfg.dif]) cfg.dif = 'normal';
 let S = null, P = null, tela = 'menu';
 
@@ -144,19 +67,13 @@ function menu() {
     tela = 'menu'; clearInterval(S && S.timer); clearInterval(P && P.timer);
     const pal = cfg.modo === 'pal', rec = ls.get('anagRec', {}), k = (pal ? 'p_' : '') + cfg.tema + '_' + cfg.dif;
     const PD = window.ANAG_PAL || {};
-    const chips = ['misto', ...Object.keys(TEMAS)].map(t => {
-        const o = t === 'misto' ? { n: 'Misto', i: '🎲' } : TEMAS[t];
-        const q = pal ? (t === 'misto' ? Object.values(PD).reduce((s, x) => s + x.length, 0) : (PD[t] || []).length) + ' desafios'
-            : (t === 'misto' ? Object.values(TEMAS).reduce((s, x) => s + x.l.length, 0) : TEMAS[t].l.length) + ' palavras';
-        return `<button type="button" class="ag-chip${cfg.tema === t ? ' on' : ''}" data-a="tema" data-v="${t}">${o.i} ${o.n}<small>${q}</small></button>`;
-    }).join('');
     const modos = `<button type="button" class="ag-chip${pal ? ' on' : ''}" data-a="modo" data-v="pal">🔤 Palavras<small>7 letras, ache várias</small></button><button type="button" class="ag-chip${!pal ? ' on' : ''}" data-a="modo" data-v="cla">🔀 Clássico<small>desembaralhe a resposta</small></button>`;
     const tp = pal ? TPAL : null;
     const difs = Object.entries(DIF).map(([k2, d]) => `<button type="button" class="ag-chip${cfg.dif === k2 ? ' on' : ''}" data-a="dif" data-v="${k2}">${d.n}<small>${pal ? tp[k2] : d.t}s · ×${d.m}</small></button>`).join('');
     box.innerHTML = `<div class="ag-topo"><button type="button" class="ag-btn sec" data-a="hub"><i class="fas fa-arrow-left"></i> Menu</button><span>🏆 Recorde: ${rec[k] || 0}</span></div>
     <h1>🔀 Anagrama</h1><div class="ag-seg">${modos}</div>
-    <p class="ag-sub">${pal ? `Com as 7 letras, forme todas as palavras que puder (3 a 7 letras). ${RP} rodadas por partida.` : `Desembaralhe as letras: ${RODADAS} rodadas, do Brasil dos anos 80 a 2026.`}</p>
-    <div class="ag-chips">${chips}</div><div class="ag-seg">${difs}</div>
+    <p class="ag-sub">${pal ? `Com as 7 letras, forme todas as palavras que puder (3 a 7 letras). ${RP} rodadas por partida.` : `Desembaralhe as letras: ${RODADAS} rodadas, palavras do dia a dia.`}</p>
+    <div class="ag-seg">${difs}</div>
     <button type="button" class="ag-btn big" data-a="jogar">▶ Jogar</button>
     <p class="ag-sub">Toque nas letras ou digite no teclado${pal ? '. A palavra de 7 letras vale muito; extras valem 5 pontos; dica custa 15.' : '. Acerto rápido e sequência rendem mais pontos; dicas custam pontos.'}</p>`;
 }
@@ -215,8 +132,8 @@ function padraoHTML(r) {
     fecha(); return out + '</div>';
 }
 function pintar() {
-    const r = S.r, t = TEMAS[r.it.k], d = r.dicas;
-    const dica = d > 0 ? `💡 ${r.it.d}${r.it.a ? ' · ' + r.it.a : ''}` : `Tema: ${t.i} ${t.n}${r.it.a ? '' : ''} · toque em Dica para uma pista`;
+    const r = S.r, d = r.dicas;
+    const dica = d > 0 ? `💡 ${r.it.d}${r.it.a ? ' · ' + r.it.a : ''}` : `Toque em Dica para uma pista`;
     let corpo;
     if (r.fim) {
         const tit = r.fim === 'acerto' ? '✅ Acertou!' : r.fim === 'tempo' ? '⏰ Tempo esgotado' : '⏭ Pulou';
@@ -229,7 +146,7 @@ function pintar() {
         <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="emb">🔀 Embaralhar</button><button type="button" class="ag-btn sec" data-a="lim">⌫ Limpar</button>
         <button type="button" class="ag-btn" data-a="dica">💡 Dica (-${d === 0 ? 15 : 25})</button><button type="button" class="ag-btn sec" data-a="pular">⏭ Pular</button></div>`;
     }
-    box.innerHTML = `<div class="ag-topo"><button type="button" class="ag-btn sec" data-a="sair">✕</button><b>${t.i} ${t.n}</b><span>${S.i + 1}/${RODADAS}</span><span>⭐ ${S.pts}</span></div>
+    box.innerHTML = `<div class="ag-topo"><button type="button" class="ag-btn sec" data-a="sair">✕</button><b>🔀 Anagrama</b><span>${S.i + 1}/${RODADAS}</span><span>⭐ ${S.pts}</span></div>
     <div class="ag-barra"><i id="agBarra" style="width:${r.rest / r.tot * 100}%"></i></div><div class="ag-sub" id="agTempo">${Math.ceil(r.rest)}s</div>
     <div class="ag-dica">${dica}</div><div id="agSlots" class="${r.erro ? 'ag-shake' : ''}">${padraoHTML(r)}</div>${corpo}`;
     r.erro = false;
@@ -287,7 +204,7 @@ function final() {
     box.innerHTML = `<h1>Fim de jogo!</h1><div class="ag-est">${est}</div>
     <div class="ag-res"><b>${S.pts} pontos</b><p>${S.acertos} de ${RODADAS} palavras · melhor sequência ${S.melhorSeq}🔥</p>${novo ? '<p><b>🏆 Novo recorde!</b></p>' : `<p>Recorde: ${rec[k]}</p>`}</div>
     <div class="ag-lista">${S.hist.map(h => `<div><span>${h.tipo === 'acerto' ? '✅' : h.tipo === 'tempo' ? '⏰' : '⏭'} ${h.it.r}</span><span>${h.pts ? '+' + h.pts : '—'}</span></div>`).join('')}</div>
-    <button type="button" class="ag-btn big" data-a="jogar">🔁 Jogar de novo</button><button type="button" class="ag-btn sec" data-a="menu">Mudar tema / dificuldade</button><button type="button" class="ag-btn sec" data-a="hub">Voltar ao menu inicial</button>`;
+    <button type="button" class="ag-btn big" data-a="jogar">🔁 Jogar de novo</button><button type="button" class="ag-btn sec" data-a="menu">Mudar modo / dificuldade</button><button type="button" class="ag-btn sec" data-a="hub">Voltar ao menu inicial</button>`;
 }
 
 // ---------- MODO PALAVRAS (7 letras, achar várias palavras) ----------
@@ -305,7 +222,7 @@ css2.textContent = `.ag-tile.d{opacity:.3;box-shadow:none}
 .ag-pb.h{color:#e7c45c;border-color:#e7c45c}.ag-pb.m{color:#ff8a80;border-color:#ff8a80}`;
 document.head.appendChild(css2);
 function sortearPal() {
-    const dados = window.ANAG_PAL || {}, chaves = (cfg.tema === 'misto' ? Object.keys(TEMAS) : [cfg.tema]).filter(k => dados[k] && dados[k].length);
+    const dados = window.ANAG_PAL || {}, chaves = Object.keys(dados).filter(k => dados[k] && dados[k].length);
     const vistos = new Set(ls.get('anagVistosPal', [])), pool = [];
     chaves.forEach(k => dados[k].forEach(s => pool.push({ k, s, r: s.split(':')[0] })));
     let livres = pool.filter(p => !vistos.has(p.r));
@@ -342,7 +259,7 @@ function gridPal(r) {
     }).join('')}</div>`).join('') + '</div>';
 }
 function pintarPal() {
-    const r = P.r, t = TEMAS[r.it.k], tot = r.it.main.length;
+    const r = P.r, tot = r.it.main.length;
     let corpo;
     if (r.fim) {
         const ult = P.i === RP - 1, tit = r.fim === 'completo' ? '🏆 Achou todas!' : r.fim === 'tempo' ? '⏰ Tempo esgotado' : '✔ Rodada encerrada';
@@ -355,7 +272,7 @@ function pintarPal() {
         <p class="ag-msg">${r.msg}</p>
         <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="p_apagar">⌫ Apagar</button><button type="button" class="ag-btn ag-env" data-a="p_enviar">ENVIAR</button><button type="button" class="ag-btn sec" data-a="p_fim">Concluir</button></div>`;
     }
-    box.innerHTML = `<div class="ag-topo"><button type="button" class="ag-btn sec" data-a="sair">✕</button><b>${t.i} ${t.n}</b><span>${P.i + 1}/${RP}</span><span>⭐ ${P.pts}</span></div>
+    box.innerHTML = `<div class="ag-topo"><button type="button" class="ag-btn sec" data-a="sair">✕</button><b>🔤 Palavras</b><span>${P.i + 1}/${RP}</span><span>⭐ ${P.pts}</span></div>
     <div class="ag-barra"><i id="agBarra" style="width:${r.rest / r.tot * 100}%"></i></div><div class="ag-sub" id="agTempo">${Math.ceil(r.rest)}s · ${r.achadas.size}/${tot} palavras</div>
     ${gridPal(r)}${corpo}`;
     r.erro = false;
@@ -394,8 +311,8 @@ function finalPal() {
     const est = q >= .8 ? '⭐⭐⭐' : q >= .55 ? '⭐⭐' : q >= .3 ? '⭐' : '💪';
     box.innerHTML = `<h1>Fim de jogo!</h1><div class="ag-est">${est}</div>
     <div class="ag-res"><b>${P.pts} pontos</b><p>${A} de ${T} palavras encontradas</p>${novo ? '<p><b>🏆 Novo recorde!</b></p>' : `<p>Recorde: ${rec[k]}</p>`}</div>
-    <div class="ag-lista">${P.hist.map(h => `<div><span>${TEMAS[h.it.k].i} ${h.it.r} · ${h.a}/${h.t}${h.e ? ' +' + h.e + ' extras' : ''}</span><span>${h.pts}</span></div>`).join('')}</div>
-    <button type="button" class="ag-btn big" data-a="jogar">🔁 Jogar de novo</button><button type="button" class="ag-btn sec" data-a="menu">Mudar tema / dificuldade</button><button type="button" class="ag-btn sec" data-a="hub">Voltar ao menu inicial</button>`;
+    <div class="ag-lista">${P.hist.map(h => `<div><span>${h.it.r} · ${h.a}/${h.t}${h.e ? ' +' + h.e + ' extras' : ''}</span><span>${h.pts}</span></div>`).join('')}</div>
+    <button type="button" class="ag-btn big" data-a="jogar">🔁 Jogar de novo</button><button type="button" class="ag-btn sec" data-a="menu">Mudar modo / dificuldade</button><button type="button" class="ag-btn sec" data-a="hub">Voltar ao menu inicial</button>`;
 }
 function palClick(a, v) {
     if (!P || !P.r) return; const r = P.r;
