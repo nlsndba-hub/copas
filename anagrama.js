@@ -7,6 +7,15 @@ const TEMAS = { comuns: { n: 'Palavras', i: '🔀', l: [
 "Casa||Onde a gente mora","Carro||Tem quatro rodas e motor","Bola||Redonda, usada no futebol","Gato||Bichano que mia","Cachorro||Melhor amigo do homem","Mesa||Onde se faz a refeição","Cadeira||Para sentar","Janela||Abre para ver a rua","Porta||Entrada da casa","Livro||Tem páginas para ler","Caderno||Usado na escola para escrever","Lápis||Escreve e dá para apagar","Escola||Lugar de estudar","Amigo||Companheiro de confiança","Família||Pai, mãe e filhos","Criança||Pessoa pequena","Menino||Garoto","Menina||Garota","Mulher||Pessoa adulta do sexo feminino","Homem||Pessoa adulta do sexo masculino","Trabalho||Emprego, ofício","Dinheiro||Usado para comprar coisas","Banco||Guarda o dinheiro","Praia||Areia e mar","Mar||Água salgada e grande","Rio||Água que corre para o mar","Chuva||Cai das nuvens","Sol||Brilha de dia","Lua||Brilha à noite","Estrela||Pontinho brilhante no céu","Nuvem||Branca, fica no céu","Vento||Ar em movimento","Fogo||Queima e dá calor","Terra||Nosso planeta","Árvore||Tem tronco, galhos e folhas","Flor||Enfeita o jardim","Jardim||Lugar de plantas e flores","Folha||Parte verde da planta","Fruta||Banana, maçã e uva","Banana||Fruta amarela","Laranja||Fruta que vira suco","Maçã||Fruta vermelha ou verde","Uva||Fruta que vira vinho","Limão||Fruta azeda","Abacaxi||Fruta com coroa","Melancia||Fruta grande, verde por fora e vermelha por dentro","Morango||Fruta vermelha e pequena","Tomate||Vermelho, vai na salada","Batata||Pode ser frita ou cozida","Cenoura||Legume laranja","Cebola||Faz chorar quando corta","Alface||Folha da salada","Arroz||Acompanha o feijão","Feijão||Prato básico do brasileiro","Carne||Vem do boi","Frango||Ave assada ou frita","Peixe||Vive na água","Ovo||A galinha põe","Leite||Vem da vaca","Queijo||Feito de leite","Manteiga||Passa-se no pão","Pão||Vem da padaria","Bolo||Tem velinhas no aniversário","Doce||Contrário de salgado","Chocolate||Feito de cacau","Sorvete||Gelado, vem na casquinha","Café||Bebida quente da manhã","Suco||Bebida de fruta","Água||Mata a sede","Cerveja||Bebida do churrasco","Pizza||Redonda, vem em fatias","Macarrão||Massa com molho","Sopa||Prato quente de colher","Salada||Prato de verduras","Farinha||Pó para fazer bolo e pão","Açúcar||Deixa tudo doce","Sal||Tempero básico","Prato||Onde se serve a comida","Copo||Para beber","Garfo||Talher de pontas","Faca||Talher que corta","Colher||Talher para sopa","Panela||Para cozinhar","Fogão||Tem bocas e forno","Geladeira||Mantém os alimentos frios","Cama||Para dormir","Travesseiro||Apoia a cabeça na cama","Cobertor||Esquenta no frio","Banho||Tomado no chuveiro","Toalha||Seca o corpo","Sabonete||Limpa no banho","Camisa||Roupa do tronco com botões","Calça||Cobre as pernas","Sapato||Vai nos pés","Chinelo||Calçado aberto de praia","Meia||Vai dentro do sapato","Chapéu||Protege a cabeça do sol","Óculos||Ajuda a enxergar","Relógio||Mostra as horas","Celular||Telefone de bolso","Telefone||Serve para ligar","Computador||Tem teclado e mouse","Televisão||Passa novela e jogo","Rádio||Toca música no ar","Música||Tem melodia e letra","Dança||Movimento no ritmo","Festa||Tem bolo, música e convidados","Presente||Se ganha no aniversário","Natal||Festa de 25 de dezembro","Viagem||Passeio para longe","Avião||Voa com passageiros","Ônibus||Transporte coletivo da cidade","Bicicleta||Duas rodas e pedais","Moto||Duas rodas e motor","Caminhão||Carrega cargas pesadas","Estrada||Caminho para os carros","Cidade||Tem ruas e prédios","Rua||Onde passam os carros","Praça||Tem bancos e pombos","Mercado||Onde se faz compras de comida","Padaria||Vende pão fresquinho","Farmácia||Vende remédios","Hospital||Onde ficam os doentes","Médico||Cuida da saúde","Professor||Dá aula","Cantor||Quem canta","Futebol||Esporte com dois gols","Goleiro||Defende o gol","Jogador||Quem joga","Time||Grupo que joga junto","Campeão||Quem ganha o título","Cavalo||Animal que se monta","Vaca||Dá leite","Porco||Animal da fazenda que faz oinc","Galinha||Põe ovos","Macaco||Gosta de banana","Coelho||Orelhas grandes e pula","Elefante||Tem tromba","Leão||O rei da selva","Tartaruga||Tem casco e anda devagar","Borboleta||Inseto de asas coloridas","Formiga||Inseto pequenininho que carrega folhas","Abelha||Faz mel","Passarinho||Pequena ave que canta","Coração||Bate no peito","Cabeça||Fica em cima do pescoço","Sorriso||Mostra os dentes quando se está feliz","Beijo||Demonstração de carinho com os lábios","Amor||Sentimento de carinho","Saudade||Falta de alguém querido","Alegria||Sentimento de felicidade","Sonho||Vem enquanto se dorme","Segredo||Não se conta a ninguém","Semana||Tem sete dias","Domingo||Dia de descanso","Sábado||Dia antes do domingo","Manhã||Parte do dia depois do amanhecer","Noite||Quando escurece" ]}
 };
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+// ---------- ACENTOS AUTOMÁTICOS + PALAVRAS COTIDIANAS ----------
+const ACENT = {};
+Object.values(TEMAS).forEach(t => t.l.forEach(x => { const r = x.split('|')[0].toUpperCase(); if (!/[ -]/.test(r) && norm(r) !== r) ACENT[norm(r)] = r; }));
+'CÃO MÃE PÃO NÃO MÃO IRMÃO IRMÃ AVÓ CAFÉ VOCÊ TRÊS MÊS FÁCIL ÁGUA ÁRVORE ÔNIBUS MÚSICA MÚSICAS TAMBÉM ALÉM AMANHÃ CORAÇÃO CANÇÃO CANÇÕES PAIXÃO PAIXÕES ESTÁDIO TÉCNICO ÁRBITRO CAMPEÃO VITÓRIA FEITIÇO BALANÇO PALHAÇO ORELHÃO CAPITÃO PÊNALTI TÍTULOS PASTÉIS MÁSCARA PRÊMIOS CÂMERAS ESTÚDIO HEROÍNA COMÉDIA SÃO VÃO ATÉ AQUÍ LÁ SÓ JÁ PÉ FÉ CHÁ MÉDICO SÁBADO PÚBLICO ÚLTIMO ÓCULOS LÁPIS BEBÊ PAÍSES JOGÁ AVIÃO FEIJÃO LIMÃO SABÃO BALÃO CAMINHÃO MANHÃ CIDADÃO ALEMÃO IRMÃOS MÃES CÃES PÃES MÃOS NAÇÃO AÇÃO AÇÚCAR AÇAÍ FÉRIAS HISTÓRIA MEMÓRIA GLÓRIA ÓTIMO RÁPIDO'.split(' ').forEach(w => { ACENT[norm(w)] = ACENT[norm(w)] || w; });
+['LA', 'AQUI', 'JA', 'SO', 'PE', 'FE', 'CHA', 'AVO', 'PAIS', 'AQUI'].forEach(k => { if (k === 'LA' || k === 'JA' || k === 'SO' || k === 'PE' || k === 'FE' || k === 'CHA' || k === 'AVO') return; delete ACENT[k]; });
+delete ACENT.AQUI; delete ACENT.PAISES; delete ACENT.JOGA;
+const ac = w => ACENT[w] || w;
+const COMUM = new Set(('TER SER VER DAR VIR POR ATE ELA ELE ERA FOI SIM NAO BOA BOM MAU MAL MAR SOL LUA RIO CEU OVO UVA PAO COR DIA MES ANO PAI MAE AVO TIO TIA MAO DEDO OLHO BOCA CARA GOL REI LEI LUZ PAZ VOZ VEZ CEM MIL SAL MEL GELO FIO RUA CASA CARRO BOLA GATO MESA JOGO TIME CAMPO REDE LADO PARA ALTO BAIXO NOVO VELHO GRANDE AMOR VIDA TEMPO HORA ANOS DIAS NOITE TARDE CEDO LOGO AGORA SEMPRE NUNCA ONDE COMO QUEM QUAL TODO TODA TUDO NADA MUITO POUCO MAIS MENOS ALGO OUTRO ESTE ESTA ESSE ESSA ISSO ISTO AQUI ALI LA FAZER DIZER IR VAI VOU VAMOS TENHO TEM TEMOS SOU E SAO SERA SERIA TERIA ESTAR ESTOU ESTAMOS SAIR ENTRAR ABRIR FECHAR COMER BEBER DORMIR ACORDAR ANDAR CORRER PULAR NADAR JOGAR LER ESCREVER FALAR OUVIR OLHAR VER PEGAR LEVAR TRAZER DAR PEDIR COMPRAR VENDER PAGAR GANHAR PERDER ACHAR BUSCAR USAR AJUDAR AMAR GOSTAR QUERER PODER SABER CRER VIVER MORRER NASCER CRESCER TIRAR PUXAR EMPURRAR SENTAR LEVANTAR DEITAR CANTAR DANCAR RIR CHORAR GRITAR CHAMAR PARAR CAIR SUBIR DESCER VOLTAR CHEGAR PARTIR FICAR MORAR TRABALHAR ESTUDAR APRENDER ENSINAR BRINCAR PINTAR DESENHAR COZINHAR LIMPAR LAVAR SECAR MOLHAR QUEIMAR ACENDER APAGAR LIGAR TOCAR TREM BUS ONIBUS AVIAO BARCO MOTO BICICLETA CARRO RODA ROTA RUA PONTE PRACA PARQUE CIDADE PAIS MUNDO TERRA AGUA FOGO AR VENTO CHUVA NUVEM ARVORE FLOR FOLHA FRUTA PLANTA MATO PEDRA AREIA PRAIA ILHA LAGO MONTE SERRA VALE CAMPO ROCA SITIO FAZENDA PEIXE CAO GATO RATO PATO GALO VACA BOI PORCO CAVALO COELHO LOBO URSO LEAO TIGRE MACACO COBRA SAPO ABELHA FORMIGA MOSCA ANTA ARARA TUCANO PEITO BRACO PERNA JOELHO CABELO CABECA ROSTO NARIZ ORELHA DENTE LINGUA CORACAO CORPO PELE SANGUE OSSO UNHA FAMILIA FILHO FILHA IRMAO IRMA PRIMO PRIMA AVOS NETO NETA AMIGO AMIGA VIZINHO VIZINHA PESSOA GENTE HOMEM MULHER MENINO MENINA CRIANCA JOVEM IDOSO NOME CASAL CASAMENTO FESTA BOLO DOCE SALGADO LANCHE CAFE LEITE SUCO CHA ARROZ FEIJAO CARNE FRANGO PEIXE OVO PAO QUEIJO MANTEIGA SOPA SALADA MASSA MOLHO SAL ACUCAR OLEO SORVETE CHOCOLATE BOLACHA PASTEL PIZZA LASANHA MORANGO BANANA MACA LARANJA LIMAO UVA MELAO ABACAXI MAMAO TOMATE CEBOLA ALHO BATATA CENOURA MILHO TEMPERO COLHER GARFO FACA PRATO COPO PANELA FOGAO GELADEIRA MESA CADEIRA CAMA SOFA PORTA JANELA PAREDE TETO CHAO SALA COZINHA QUARTO BANHEIRO QUINTAL GARAGEM LIVRO CADERNO LAPIS CANETA PAPEL ESCOLA AULA NOTA PROVA TESTE LICAO ALUNO ALUNA CLASSE TURMA SERIE RELOGIO CELULAR TELEFONE RADIO TELA SENHA CHAVE CARTA RECADO MENSAGEM CONTATO AMIZADE SAUDADE ALEGRIA TRISTEZA MEDO RAIVA CALMA FELIZ BRAVO FORTE FRACO RAPIDO LENTO LEVE PESADO CHEIO VAZIO LIMPO SUJO QUENTE FRIO MORNO DOCE AZEDO BONITO FEIO CERTO ERRADO FACIL DIFICIL SIMPLES PERTO LONGE CEDO TARDE AZUL VERDE VERMELHO AMARELO BRANCO PRETO ROSA ROXO CINZA MARROM LARANJA ESPORTE FUTEBOL BOLA GOLEIRO JOGADOR TECNICO TORCIDA ESTADIO TIME CAMPEAO TITULO MEDALHA RECORDE CORRIDA PISCINA RAQUETE TENIS VOLEI BASQUETE LUTA NATACAO CAMINHADA TREINO PARTIDA EMPATE VITORIA DERROTA PONTO PREMIO SORTEIO DESAFIO MUSICA CANCAO CANTOR CANTORA BANDA SHOW VIOLAO GUITARRA BATERIA TECLADO FILME SERIE NOVELA PROGRAMA CANAL IMAGEM FOTO DESENHO PINTURA ARTE ARTISTA ATOR ATRIZ TEATRO CIRCO PALHACO MAGICO HISTORIA CONTO LENDA SEGREDO MISTERIO AVENTURA VIAGEM PASSEIO TURISMO HOTEL MALA MAPA BAIRRO AVENIDA ESTRADA RODOVIA IGREJA MERCADO LOJA FEIRA BANCO HOSPITAL PADARIA FARMACIA DINHEIRO PRECO CUSTO PAGAMENTO TROCO NEGOCIO TRABALHO EMPREGO SALARIO CHEFE COLEGA REUNIAO PROJETO PLANO IDEIA MOTIVO RAZAO VERDADE MENTIRA SORTE AZAR CHANCE PRAZO TEMPORADA ESTACAO VERAO INVERNO OUTONO PRIMAVERA SEMANA MES ANO HOJE ONTEM AMANHA MANHA').split(' '));
+const RAIZES_OK = new Set('BILHETE COMEDIA SEGREDO TORCIDA CAMPEAO TECNICO BOLINHA BONECAS BALANCO BRINCAR DESENHO MONSTRO CASTELO MUSICAS ARTISTA JOGADOR VITORIA PARTIDA DESAFIO MASCARA VAMPIRO GIGANTE SOLDADO QUADROS PREMIOS SORTEIO SORVETE BOLACHA SALGADO LASANHA PASTEIS TEMPERO DOCINHO MORANGO BOLINHO CELULAR AMIZADE RECADOS CONTATO NAVEGAR SAUDADE ANTIGOS ATLETAS MEDALHA RECORDE CORRIDA PISCINA RAQUETE ESPORTE TORNEIO CAPITAL BAIRROS AVENIDA PASSEIO IGREJAS RODOVIA PARQUES FAZENDA TECLADO BATERIA CANTORA CANCOES ESTADIO GOLEIRO ARBITRO TITULOS ESCONDE PETECAS PIRATAS PALHACO FEITICO ESTUDIO CAMERAS HEROINA TRAILER DIRETOR ROTEIRO ESTREIA'.split(' '));
 const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const DIF = { facil: { n: 'Fácil', t: 90, m: 1 }, normal: { n: 'Normal', t: 60, m: 1.25 }, dificil: { n: 'Difícil', t: 40, m: 1.5 } };
 const RODADAS = 10;
@@ -102,9 +111,10 @@ function jogar() {
 }
 function rodada() {
     const it = S.lista[S.i], alvo = norm(it.r), d = DIF[cfg.dif];
-    let l;
-    for (let t = 0; t < 80; t++) { l = emb(alvo.split('')); const fixas = l.filter((c, k) => c === alvo[k]).length; if (l.join('') !== alvo && fixas <= Math.max(1, alvo.length * .2)) break; }
-    S.r = { it, alvo, tiles: l.map(c => ({ c, u: false })), slots: Array(alvo.length).fill(-1), trav: Array(alvo.length).fill(false), dicas: 0, custo: 0, fim: null, t0: Date.now(), tot: d.t, rest: d.t, ganho: 0, erro: false, msg: '' };
+    let l, disp = [...String(it.r).toUpperCase()].filter(ch => norm(ch)); if (disp.length !== alvo.length) disp = alvo.split('');
+    const base = alvo.split('').map((c, k) => ({ c, d: disp[k] }));
+    for (let t = 0; t < 80; t++) { l = emb(base); const fixas = l.filter((x, k) => x.c === alvo[k]).length; if (l.map(x => x.c).join('') !== alvo && fixas <= Math.max(1, alvo.length * .2)) break; }
+    S.r = { it, alvo, disp, tiles: l.map(x => ({ c: x.c, d: x.d, u: false })), slots: Array(alvo.length).fill(-1), trav: Array(alvo.length).fill(false), dicas: 0, custo: 0, fim: null, t0: Date.now(), tot: d.t, rest: d.t, ganho: 0, erro: false, msg: '' };
     tela = 'jogo'; clearInterval(S.timer); S.timer = setInterval(tick, 250); pintar();
 }
 function tick() {
@@ -124,9 +134,9 @@ function padraoHTML(r) {
         if (p === '-') { grupo += '<span class="ag-hif">-</span>'; return; }
         const n = norm(p).length;
         for (let j = 0; j < n; j++, k++) {
-            const ti = r.slots[k], letra = ti >= 0 ? r.tiles[ti].c : '';
+            const ti = r.slots[k], letra = ti >= 0 ? r.tiles[ti].c : '', letraD = ti >= 0 ? r.tiles[ti].d : '';
             let cl = 'ag-slot'; if (r.fim) cl += r.fim === 'acerto' ? ' ok' : (letra === r.alvo[k] ? ' ok' : ' er'); else if (r.trav[k]) cl += ' lk'; else if (letra) cl += ' ch';
-            grupo += `<button type="button" class="${cl}" data-a="slot" data-v="${k}">${r.fim && r.fim !== 'acerto' ? r.alvo[k] : letra}</button>`;
+            grupo += `<button type="button" class="${cl}" data-a="slot" data-v="${k}">${r.fim && r.fim !== 'acerto' ? r.disp[k] : letraD}</button>`;
         }
     });
     fecha(); return out + '</div>';
@@ -141,7 +151,7 @@ function pintar() {
         corpo = `<div class="ag-res"><b>${tit}</b><p>${r.it.r}${r.it.a ? ' (' + r.it.a + ')' : ''}</p><p>${r.it.d}</p>${r.fim === 'acerto' ? `<p><b>+${r.ganho}</b> pontos${S.seq > 1 ? ` · sequência ${S.seq}🔥` : ''}</p>` : ''}</div>
         <button type="button" class="ag-btn big" data-a="prox">${ult ? 'Ver resultado' : 'Próxima ▶'}</button>`;
     } else {
-        corpo = `<div class="ag-tiles">${r.tiles.map((x, i) => `<button type="button" class="ag-tile${x.u ? ' u' : ''}" data-a="tile" data-v="${i}">${x.c}</button>`).join('')}</div>
+        corpo = `<div class="ag-tiles">${r.tiles.map((x, i) => `<button type="button" class="ag-tile${x.u ? ' u' : ''}" data-a="tile" data-v="${i}">${x.d}</button>`).join('')}</div>
         <p class="ag-msg" id="agMsg">${r.msg}</p>
         <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="emb">🔀 Embaralhar</button><button type="button" class="ag-btn sec" data-a="lim">⌫ Limpar</button>
         <button type="button" class="ag-btn" data-a="dica">💡 Dica (-${d === 0 ? 15 : 25})</button><button type="button" class="ag-btn sec" data-a="pular">⏭ Pular</button></div>`;
@@ -162,8 +172,8 @@ function apagar() { const r = S.r; for (let k = r.slots.length - 1; k >= 0; k--)
 function limpar() { const r = S.r; if (r.fim) return; r.slots.forEach((ti, k) => { if (ti >= 0 && !r.trav[k]) { r.tiles[ti].u = false; r.slots[k] = -1; } }); r.msg = ''; pintar(); }
 function embaralhar() {
     const r = S.r; if (r.fim) return; limpar();
-    const livres = r.tiles.map((x, i) => i).filter(i => !r.tiles[i].u), cs = emb(livres.map(i => r.tiles[i].c));
-    livres.forEach((i, n) => { r.tiles[i].c = cs[n]; }); pintar();
+    const livres = r.tiles.map((x, i) => i).filter(i => !r.tiles[i].u), cs = emb(livres.map(i => [r.tiles[i].c, r.tiles[i].d]));
+    livres.forEach((i, n) => { r.tiles[i].c = cs[n][0]; r.tiles[i].d = cs[n][1]; }); pintar();
 }
 function conferir() {
     const r = S.r, p = r.slots.map(i => r.tiles[i].c).join('');
@@ -179,7 +189,7 @@ function dica() {
     for (let j = 0; j < r.alvo.length; j++) if (!r.trav[j] && (r.slots[j] < 0 || r.tiles[r.slots[j]].c !== r.alvo[j])) { k = j; break; }
     if (k < 0) return;
     if (r.slots[k] >= 0) { r.tiles[r.slots[k]].u = false; r.slots[k] = -1; }
-    const L = r.alvo[k]; let ti = r.tiles.findIndex(x => x.c === L && !x.u);
+    const L = r.alvo[k]; let ti = r.tiles.findIndex(x => x.c === L && x.d === r.disp[k] && !x.u); if (ti < 0) ti = r.tiles.findIndex(x => x.c === L && !x.u);
     if (ti < 0) { const j = r.slots.findIndex((s, q) => s >= 0 && !r.trav[q] && r.tiles[s].c === L); if (j < 0) return; ti = r.slots[j]; r.slots[j] = -1; r.tiles[ti].u = false; }
     r.slots[k] = ti; r.tiles[ti].u = true; r.trav[k] = true; r.dicas++; r.custo += 25; r.msg = '';
     tom(700, .1); pintar(); if (r.slots.every(x => x >= 0)) conferir();
@@ -224,14 +234,16 @@ document.head.appendChild(css2);
 function sortearPal() {
     const dados = window.ANAG_PAL || {}, chaves = Object.keys(dados).filter(k => dados[k] && dados[k].length);
     const vistos = new Set(ls.get('anagVistosPal', [])), pool = [];
-    chaves.forEach(k => dados[k].forEach(s => pool.push({ k, s, r: s.split(':')[0] })));
+    chaves.forEach(k => dados[k].forEach(s => { const r = s.split(':')[0]; if (RAIZES_OK.has(r) && new Set(s.split(':')[1].split('|')[0].split(',').filter(w => w === r || COMUM.has(w))).size >= 5) pool.push({ k, s, r }); }));
     let livres = pool.filter(p => !vistos.has(p.r));
     if (livres.length < RP) { pool.forEach(p => vistos.delete(p.r)); livres = pool.slice(); }
     livres = emb(livres); const esc = [], usados = new Set();
     livres.forEach(p => { if (esc.length < RP && !usados.has(p.k)) { esc.push(p); usados.add(p.k); } });
     livres.forEach(p => { if (esc.length < RP && !esc.includes(p)) esc.push(p); });
     esc.forEach(p => vistos.add(p.r)); ls.set('anagVistosPal', [...vistos].slice(-300));
-    return esc.map(p => { const [r, resto] = p.s.split(':'), [m, e] = resto.split('|'); return { k: p.k, r, main: m.split(','), ex: e ? e.split(',') : [] }; });
+    return esc.map(p => { const [r, resto] = p.s.split(':'), [m, e] = resto.split('|'), todas = m.split(',').concat(e ? e.split(',') : []);
+        const main = [...new Set(m.split(',').filter(w => w === r || COMUM.has(w)))]; const ex = todas.filter(w => !main.includes(w));
+        return { k: p.k, r, main, ex }; });
 }
 function jogarPal() {
     if (!window.ANAG_PAL) { alert('Dados do jogo não carregados (anagrama_pal.js).'); return; }
@@ -255,7 +267,7 @@ function gridPal(r) {
     const cols = {}; r.it.main.forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); });
     return '<div class="ag-pgrid">' + Object.keys(cols).sort((x, y) => x - y).map(n => `<div class="ag-pcol"><h4>${n} LETRAS</h4>${cols[n].map(w => {
         const ach = r.achadas.has(w), h = r.dica[w] || 0;
-        return '<div class="ag-pw">' + w.split('').map((c, k) => `<span class="ag-pb${ach ? ' f' : r.fim ? ' m' : k < h ? ' h' : ''}">${ach || r.fim || k < h ? c : '·'}</span>`).join('') + '</div>';
+        const dw = ac(w); return '<div class="ag-pw">' + w.split('').map((c, k) => `<span class="ag-pb${ach ? ' f' : r.fim ? ' m' : k < h ? ' h' : ''}">${ach || r.fim || k < h ? dw[k] : '·'}</span>`).join('') + '</div>';
     }).join('')}</div>`).join('') + '</div>';
 }
 function pintarPal() {
@@ -268,7 +280,7 @@ function pintarPal() {
     } else {
         corpo = `<div class="ag-tiles">${r.tiles.map((x, i) => `<button type="button" class="ag-tile${x.u ? ' d' : ''}" data-a="p_tile" data-v="${i}">${x.c}</button>`).join('')}</div>
         <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="p_emb">🔀 Embaralhar</button><button type="button" class="ag-btn sec" data-a="p_dica">💡 Dica (-15)</button></div>
-        <div class="ag-cur ${r.erro ? 'ag-shake' : ''}">${r.cur.length ? r.cur.map(i => `<b>${r.tiles[i].c}</b>`).join('') : 'Toque nas letras para formar uma palavra'}</div>
+        <div class="ag-cur ${r.erro ? 'ag-shake' : ''}">${r.cur.length ? ac(r.cur.map(i => r.tiles[i].c).join('')).split('').map(c => `<b>${c}</b>`).join('') : 'Toque nas letras para formar uma palavra'}</div>
         <p class="ag-msg">${r.msg}</p>
         <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="p_apagar">⌫ Apagar</button><button type="button" class="ag-btn ag-env" data-a="p_enviar">ENVIAR</button><button type="button" class="ag-btn sec" data-a="p_fim">Concluir</button></div>`;
     }
@@ -285,10 +297,10 @@ function enviarPal() {
     if (r.achadas.has(w) || r.extras.has(w)) { limparPal(); r.msg = 'Você já achou essa 🙂'; return pintarPal(); }
     if (r.it.main.includes(w)) {
         r.achadas.add(w); const g = Math.round((w.length === 7 ? 150 : w.length * 10) * m); addPts(g);
-        limparPal(); r.msg = `✅ ${w} +${g}${w.length === 7 ? ' — palavra de 7 letras!' : ''}`; tom(660, .1); setTimeout(() => tom(880, .15), 100);
+        limparPal(); r.msg = `✅ ${ac(w)} +${g}${w.length === 7 ? ' — palavra de 7 letras!' : ''}`; tom(660, .1); setTimeout(() => tom(880, .15), 100);
         if (r.achadas.size === r.it.main.length) { addPts(Math.round(50 * m)); return fimPal('completo'); }
     } else if (r.it.ex.includes(w)) {
-        r.extras.add(w); addPts(5); limparPal(); r.msg = `✨ Extra: ${w} +5`; tom(600, .1);
+        r.extras.add(w); addPts(5); limparPal(); r.msg = `✨ Extra: ${ac(w)} +5`; tom(600, .1);
     } else { r.erro = true; r.msg = '❌ Palavra não reconhecida'; tom(160, .25, .07); limparPal(); }
     pintarPal();
 }
