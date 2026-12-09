@@ -35,9 +35,23 @@
         </div>
     </div>
 
+    <!-- MENU INICIAL (após o login) -->
+    <div id="telaHub" class="tela-overlay escondido">
+        <div class="selecao-box caixa-modo">
+            <h1>🎮 O que vamos jogar?</h1>
+            <p class="sub">Escolha uma categoria.</p>
+            <div class="modo-botoes">
+                <button type="button" id="btnHubCarteado" class="btn-modo-grande"><i class="fas fa-clone"></i><strong>Carteado</strong><small>Copas, Sueca, Poker, Blackjack, Truco, Buraco e mais</small></button>
+                <button type="button" id="btnHubAnagrama" class="btn-modo-grande"><i class="fas fa-shuffle"></i><strong>Anagrama</strong><small>Desembaralhe filmes, times, brincadeiras e muito mais (anos 80 a 2026)</small></button>
+            </div>
+            <button type="button" id="btnHubSair" class="btn-mini" style="margin-top:14px">Trocar de usuário</button>
+        </div>
+    </div>
+
     <!-- ESCOLHA DO JOGO -->
     <div id="telaJogo" class="tela-overlay escondido">
         <div class="selecao-box caixa-modo">
+            <button type="button" id="btnCarteadoVoltar" class="btn-voltar-jogo"><i class="fas fa-arrow-left"></i> Menu</button>
             <h1>🎴 Qual jogo?</h1>
             <p class="sub">Escolha o jogo da mesa.</p>
             <div class="modo-botoes">
@@ -307,10 +321,11 @@
     <script src="usuarios.js?v=80"></script>
     <script src="missoes.js?v=99"></script>
     <script src="gifs.js?v=2"></script>
-    <script src="script.js?v=106"></script>
+    <script src="script.js?v=107"></script>
     <script src="sueca.js?v=4"></script>
     <script src="poker.js?v=11"></script>
     <script src="blackjack.js?v=1"></script>
+    <script src="anagrama.js?v=1"></script>
     <script src="jogos.js?v=3"></script>
     <script src="jogos2.js?v=3"></script>
 </body>

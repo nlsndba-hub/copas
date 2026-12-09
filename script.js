@@ -35,7 +35,7 @@ const MP = {
 };
 const VOZ = { pcs: {}, mic: null, ativo: false, token: 0, fonte: '', semClique: 0, negado: false };
 const TEMPO_MISTO = 30 * 1000;
-const TELAS = ['telaInicial', 'telaAcesso', 'telaModo', 'telaSalas', 'telaLogin', 'telaEspera', 'telaAdmin', 'telaMissoes', 'telaManutencao', 'telaJogo', 'telaBlackjack', 'telaJogos', 'jogo'];
+const TELAS = ['telaInicial', 'telaAcesso', 'telaModo', 'telaSalas', 'telaLogin', 'telaEspera', 'telaAdmin', 'telaMissoes', 'telaManutencao', 'telaJogo', 'telaBlackjack', 'telaJogos', 'telaHub', 'jogo'];
 let ultimaTela = '';
 function mostrarTela(id) {
     TELAS.forEach(t => $(t).classList.toggle('escondido', t !== id));
@@ -2022,6 +2022,8 @@ const recarregarRadios = async () => {
 $('selGenero').onchange = recarregarRadios;
 // Ao iniciar o jogo: seleciona a rádio Souto Pagode (e sintoniza, se a rádio já estiver ligada).
 async function selecionarRadioInicial() {
+    if (R.on || R.inicialFeito) return;   // rádio já tocando (ou já ajustada): ao rodar a mesa, fica como está
+    R.inicialFeito = true;
     try {
         if (generoRadio !== 'pagode') { $('selGenero').value = 'pagode'; await recarregarRadios(); }
         else if (!R.est.length) await acharEstacoes();
@@ -3496,7 +3498,7 @@ function irParaModo() {
     $('modoNome').textContent = `${jogadorHumano.nome} (${usuarioAtual.usuario})`;
     $('btnModoManutencao').classList.toggle('escondido', !souAdmin());
     aplicarJogoNaTelaModo();
-    mostrarTela(manutencao && !liberadoManut() ? 'telaManutencao' : (JOGO ? 'telaModo' : 'telaJogo'));
+    mostrarTela(manutencao && !liberadoManut() ? 'telaManutencao' : (JOGO ? 'telaModo' : 'telaHub'));
     carregarEstampasUsuario().then(() => { if (G) render(); });
     if (!SES.tPing) iniciarSessao();
 }
