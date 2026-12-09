@@ -88,10 +88,11 @@ const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const
 const DIF = { facil: { n: 'Fácil', t: 90, m: 1 }, normal: { n: 'Normal', t: 60, m: 1.25 }, dificil: { n: 'Difícil', t: 40, m: 1.5 } };
 const RODADAS = 10;
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-let cfg = Object.assign({ tema: 'misto', dif: 'normal' }, ls.get('anagCfg', {}));
+let cfg = Object.assign({ tema: 'misto', dif: 'normal', modo: 'pal' }, ls.get('anagCfg', {}));
+if (cfg.modo !== 'pal' && cfg.modo !== 'cla') cfg.modo = 'pal';
 if (cfg.tema !== 'misto' && !TEMAS[cfg.tema]) cfg.tema = 'misto';
 if (!DIF[cfg.dif]) cfg.dif = 'normal';
-let S = null, tela = 'menu';
+let S = null, P = null, tela = 'menu';
 
 // ---------- estilos e tela ----------
 const css = document.createElement('style');
@@ -140,18 +141,24 @@ function tom(f, d = .12, v = .05) { try { AC = AC || new (window.AudioContext ||
 
 // ---------- menu ----------
 function menu() {
-    tela = 'menu'; clearInterval(S && S.timer);
-    const rec = ls.get('anagRec', {}), k = cfg.tema + '_' + cfg.dif;
+    tela = 'menu'; clearInterval(S && S.timer); clearInterval(P && P.timer);
+    const pal = cfg.modo === 'pal', rec = ls.get('anagRec', {}), k = (pal ? 'p_' : '') + cfg.tema + '_' + cfg.dif;
+    const PD = window.ANAG_PAL || {};
     const chips = ['misto', ...Object.keys(TEMAS)].map(t => {
-        const o = t === 'misto' ? { n: 'Misto', i: '🎲', l: { length: Object.values(TEMAS).reduce((s, x) => s + x.l.length, 0) } } : TEMAS[t];
-        return `<button type="button" class="ag-chip${cfg.tema === t ? ' on' : ''}" data-a="tema" data-v="${t}">${o.i} ${o.n}<small>${o.l.length} palavras</small></button>`;
+        const o = t === 'misto' ? { n: 'Misto', i: '🎲' } : TEMAS[t];
+        const q = pal ? (t === 'misto' ? Object.values(PD).reduce((s, x) => s + x.length, 0) : (PD[t] || []).length) + ' desafios'
+            : (t === 'misto' ? Object.values(TEMAS).reduce((s, x) => s + x.l.length, 0) : TEMAS[t].l.length) + ' palavras';
+        return `<button type="button" class="ag-chip${cfg.tema === t ? ' on' : ''}" data-a="tema" data-v="${t}">${o.i} ${o.n}<small>${q}</small></button>`;
     }).join('');
-    const difs = Object.entries(DIF).map(([k2, d]) => `<button type="button" class="ag-chip${cfg.dif === k2 ? ' on' : ''}" data-a="dif" data-v="${k2}">${d.n}<small>${d.t}s · ×${d.m}</small></button>`).join('');
+    const modos = `<button type="button" class="ag-chip${pal ? ' on' : ''}" data-a="modo" data-v="pal">🔤 Palavras<small>7 letras, ache várias</small></button><button type="button" class="ag-chip${!pal ? ' on' : ''}" data-a="modo" data-v="cla">🔀 Clássico<small>desembaralhe a resposta</small></button>`;
+    const tp = pal ? TPAL : null;
+    const difs = Object.entries(DIF).map(([k2, d]) => `<button type="button" class="ag-chip${cfg.dif === k2 ? ' on' : ''}" data-a="dif" data-v="${k2}">${d.n}<small>${pal ? tp[k2] : d.t}s · ×${d.m}</small></button>`).join('');
     box.innerHTML = `<div class="ag-topo"><button type="button" class="ag-btn sec" data-a="hub"><i class="fas fa-arrow-left"></i> Menu</button><span>🏆 Recorde: ${rec[k] || 0}</span></div>
-    <h1>🔀 Anagrama</h1><p class="ag-sub">Desembaralhe as letras: ${RODADAS} rodadas, do Brasil dos anos 80 a 2026.</p>
+    <h1>🔀 Anagrama</h1><div class="ag-seg">${modos}</div>
+    <p class="ag-sub">${pal ? `Com as 7 letras, forme todas as palavras que puder (3 a 7 letras). ${RP} rodadas por partida.` : `Desembaralhe as letras: ${RODADAS} rodadas, do Brasil dos anos 80 a 2026.`}</p>
     <div class="ag-chips">${chips}</div><div class="ag-seg">${difs}</div>
     <button type="button" class="ag-btn big" data-a="jogar">▶ Jogar</button>
-    <p class="ag-sub">Dica: toque nas letras ou digite no teclado. Acerto rápido e sequência rendem mais pontos; dicas custam pontos.</p>`;
+    <p class="ag-sub">Toque nas letras ou digite no teclado${pal ? '. A palavra de 7 letras vale muito; extras valem 5 pontos; dica custa 15.' : '. Acerto rápido e sequência rendem mais pontos; dicas custam pontos.'}</p>`;
 }
 
 // ---------- jogo ----------
@@ -172,6 +179,7 @@ function sortear() {
 }
 function jogar() {
     ls.set('anagCfg', cfg);
+    if (cfg.modo === 'pal') return jogarPal();
     S = { lista: sortear(), i: 0, pts: 0, seq: 0, melhorSeq: 0, acertos: 0, hist: [], timer: null, r: null };
     rodada();
 }
@@ -282,16 +290,137 @@ function final() {
     <button type="button" class="ag-btn big" data-a="jogar">🔁 Jogar de novo</button><button type="button" class="ag-btn sec" data-a="menu">Mudar tema / dificuldade</button><button type="button" class="ag-btn sec" data-a="hub">Voltar ao menu inicial</button>`;
 }
 
+// ---------- MODO PALAVRAS (7 letras, achar várias palavras) ----------
+const RP = 3, TPAL = { facil: 150, normal: 120, dificil: 90 };
+const css2 = document.createElement('style');
+css2.textContent = `.ag-tile.d{opacity:.3;box-shadow:none}
+.ag-cur{min-height:46px;display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:wrap;background:rgba(0,0,0,.35);border:2px solid #c8a64b;border-radius:12px;padding:6px;color:#cfe8d2;font-size:13px}
+.ag-cur b{width:30px;height:34px;border-radius:7px;background:linear-gradient(#fff6d6,#e7c45c);color:#2a1d00;font:bold 19px inherit;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #8a6d1a}
+.ag-env{background:#e8792b!important;border-color:#ffd0a8!important;flex:1.4 1 110px!important}
+.ag-pgrid{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center}
+.ag-pcol h4{margin:0 0 4px;font-size:10px;letter-spacing:1px;color:#cfe8d2}
+.ag-pw{display:flex;gap:2px;margin-bottom:4px}
+.ag-pb{width:19px;height:21px;border:1.5px solid rgba(255,255,255,.35);border-radius:4px;font:bold 12px inherit;display:flex;align-items:center;justify-content:center;color:transparent}
+.ag-pb.f{background:linear-gradient(#fff6d6,#e7c45c);border-color:#8a6d1a;color:#2a1d00}
+.ag-pb.h{color:#e7c45c;border-color:#e7c45c}.ag-pb.m{color:#ff8a80;border-color:#ff8a80}`;
+document.head.appendChild(css2);
+function sortearPal() {
+    const dados = window.ANAG_PAL || {}, chaves = (cfg.tema === 'misto' ? Object.keys(TEMAS) : [cfg.tema]).filter(k => dados[k] && dados[k].length);
+    const vistos = new Set(ls.get('anagVistosPal', [])), pool = [];
+    chaves.forEach(k => dados[k].forEach(s => pool.push({ k, s, r: s.split(':')[0] })));
+    let livres = pool.filter(p => !vistos.has(p.r));
+    if (livres.length < RP) { pool.forEach(p => vistos.delete(p.r)); livres = pool.slice(); }
+    livres = emb(livres); const esc = [], usados = new Set();
+    livres.forEach(p => { if (esc.length < RP && !usados.has(p.k)) { esc.push(p); usados.add(p.k); } });
+    livres.forEach(p => { if (esc.length < RP && !esc.includes(p)) esc.push(p); });
+    esc.forEach(p => vistos.add(p.r)); ls.set('anagVistosPal', [...vistos].slice(-300));
+    return esc.map(p => { const [r, resto] = p.s.split(':'), [m, e] = resto.split('|'); return { k: p.k, r, main: m.split(','), ex: e ? e.split(',') : [] }; });
+}
+function jogarPal() {
+    if (!window.ANAG_PAL) { alert('Dados do jogo não carregados (anagrama_pal.js).'); return; }
+    P = { lista: sortearPal(), i: 0, pts: 0, hist: [], timer: null, r: null }; rodadaPal();
+}
+function rodadaPal() {
+    const it = P.lista[P.i], tot = TPAL[cfg.dif]; let l;
+    for (let t = 0; t < 80; t++) { l = emb(it.r.split('')); if (l.join('') !== it.r) break; }
+    P.r = { it, tiles: l.map(c => ({ c, u: false })), cur: [], achadas: new Set(), extras: new Set(), dica: {}, rest: tot, tot, t0: Date.now(), msg: '', fim: null, ganho: 0, erro: false };
+    tela = 'pal'; clearInterval(P.timer); P.timer = setInterval(tickPal, 250); pintarPal();
+}
+function tickPal() {
+    const r = P && P.r; if (!r || r.fim || tela !== 'pal') return;
+    r.rest = r.tot - (Date.now() - r.t0) / 1000;
+    if (r.rest <= 0) { r.rest = 0; return fimPal('tempo'); }
+    const b = $('agBarra'), n = $('agTempo');
+    if (b) { b.style.width = (r.rest / r.tot * 100) + '%'; b.classList.toggle('baixo', r.rest < r.tot * .25); }
+    if (n) n.textContent = Math.ceil(r.rest) + 's';
+}
+function gridPal(r) {
+    const cols = {}; r.it.main.forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); });
+    return '<div class="ag-pgrid">' + Object.keys(cols).sort((x, y) => x - y).map(n => `<div class="ag-pcol"><h4>${n} LETRAS</h4>${cols[n].map(w => {
+        const ach = r.achadas.has(w), h = r.dica[w] || 0;
+        return '<div class="ag-pw">' + w.split('').map((c, k) => `<span class="ag-pb${ach ? ' f' : r.fim ? ' m' : k < h ? ' h' : ''}">${ach || r.fim || k < h ? c : '·'}</span>`).join('') + '</div>';
+    }).join('')}</div>`).join('') + '</div>';
+}
+function pintarPal() {
+    const r = P.r, t = TEMAS[r.it.k], tot = r.it.main.length;
+    let corpo;
+    if (r.fim) {
+        const ult = P.i === RP - 1, tit = r.fim === 'completo' ? '🏆 Achou todas!' : r.fim === 'tempo' ? '⏰ Tempo esgotado' : '✔ Rodada encerrada';
+        corpo = `<div class="ag-res"><b>${tit}</b><p>${r.achadas.size} de ${tot} palavras · ${r.extras.size} extras</p><p><b>+${r.ganho}</b> pontos nesta rodada</p></div>
+        <button type="button" class="ag-btn big" data-a="p_prox">${ult ? 'Ver resultado' : 'Próxima ▶'}</button>`;
+    } else {
+        corpo = `<div class="ag-tiles">${r.tiles.map((x, i) => `<button type="button" class="ag-tile${x.u ? ' d' : ''}" data-a="p_tile" data-v="${i}">${x.c}</button>`).join('')}</div>
+        <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="p_emb">🔀 Embaralhar</button><button type="button" class="ag-btn sec" data-a="p_dica">💡 Dica (-15)</button></div>
+        <div class="ag-cur ${r.erro ? 'ag-shake' : ''}">${r.cur.length ? r.cur.map(i => `<b>${r.tiles[i].c}</b>`).join('') : 'Toque nas letras para formar uma palavra'}</div>
+        <p class="ag-msg">${r.msg}</p>
+        <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="p_apagar">⌫ Apagar</button><button type="button" class="ag-btn ag-env" data-a="p_enviar">ENVIAR</button><button type="button" class="ag-btn sec" data-a="p_fim">Concluir</button></div>`;
+    }
+    box.innerHTML = `<div class="ag-topo"><button type="button" class="ag-btn sec" data-a="sair">✕</button><b>${t.i} ${t.n}</b><span>${P.i + 1}/${RP}</span><span>⭐ ${P.pts}</span></div>
+    <div class="ag-barra"><i id="agBarra" style="width:${r.rest / r.tot * 100}%"></i></div><div class="ag-sub" id="agTempo">${Math.ceil(r.rest)}s · ${r.achadas.size}/${tot} palavras</div>
+    ${gridPal(r)}${corpo}`;
+    r.erro = false;
+}
+const addPts = g => { P.pts = Math.max(0, P.pts + g); P.r.ganho += g; };
+function limparPal() { const r = P.r; r.cur.forEach(i => { r.tiles[i].u = false; }); r.cur = []; }
+function enviarPal() {
+    const r = P.r; if (r.fim) return; const w = r.cur.map(i => r.tiles[i].c).join(''), m = DIF[cfg.dif].m;
+    if (w.length < 3) { r.msg = 'Use pelo menos 3 letras'; r.erro = true; return pintarPal(); }
+    if (r.achadas.has(w) || r.extras.has(w)) { limparPal(); r.msg = 'Você já achou essa 🙂'; return pintarPal(); }
+    if (r.it.main.includes(w)) {
+        r.achadas.add(w); const g = Math.round((w.length === 7 ? 150 : w.length * 10) * m); addPts(g);
+        limparPal(); r.msg = `✅ ${w} +${g}${w.length === 7 ? ' — palavra de 7 letras!' : ''}`; tom(660, .1); setTimeout(() => tom(880, .15), 100);
+        if (r.achadas.size === r.it.main.length) { addPts(Math.round(50 * m)); return fimPal('completo'); }
+    } else if (r.it.ex.includes(w)) {
+        r.extras.add(w); addPts(5); limparPal(); r.msg = `✨ Extra: ${w} +5`; tom(600, .1);
+    } else { r.erro = true; r.msg = '❌ Palavra não reconhecida'; tom(160, .25, .07); limparPal(); }
+    pintarPal();
+}
+function dicaPal() {
+    const r = P.r; if (r.fim) return;
+    const falta = r.it.main.filter(w => !r.achadas.has(w) && (r.dica[w] || 0) < w.length - 1);
+    if (!falta.length) { r.msg = 'Sem dicas disponíveis'; return pintarPal(); }
+    const w = falta.find(x => r.dica[x]) || falta[Math.floor(Math.random() * falta.length)];
+    r.dica[w] = (r.dica[w] || 0) + 1; addPts(-15); r.msg = `💡 Dica: palavra de ${w.length} letras começa com ${w.slice(0, r.dica[w])}`; tom(700, .1); pintarPal();
+}
+function fimPal(tipo) {
+    const r = P.r; if (r.fim) return; r.fim = tipo; clearInterval(P.timer);
+    P.hist.push({ it: r.it, a: r.achadas.size, t: r.it.main.length, e: r.extras.size, pts: r.ganho }); pintarPal();
+}
+function finalPal() {
+    tela = 'palfim'; clearInterval(P.timer);
+    const rec = ls.get('anagRec', {}), k = 'p_' + cfg.tema + '_' + cfg.dif, novo = P.pts > (rec[k] || 0);
+    if (novo) { rec[k] = P.pts; ls.set('anagRec', rec); }
+    const A = P.hist.reduce((s, h) => s + h.a, 0), T = P.hist.reduce((s, h) => s + h.t, 0), q = T ? A / T : 0;
+    const est = q >= .8 ? '⭐⭐⭐' : q >= .55 ? '⭐⭐' : q >= .3 ? '⭐' : '💪';
+    box.innerHTML = `<h1>Fim de jogo!</h1><div class="ag-est">${est}</div>
+    <div class="ag-res"><b>${P.pts} pontos</b><p>${A} de ${T} palavras encontradas</p>${novo ? '<p><b>🏆 Novo recorde!</b></p>' : `<p>Recorde: ${rec[k]}</p>`}</div>
+    <div class="ag-lista">${P.hist.map(h => `<div><span>${TEMAS[h.it.k].i} ${h.it.r} · ${h.a}/${h.t}${h.e ? ' +' + h.e + ' extras' : ''}</span><span>${h.pts}</span></div>`).join('')}</div>
+    <button type="button" class="ag-btn big" data-a="jogar">🔁 Jogar de novo</button><button type="button" class="ag-btn sec" data-a="menu">Mudar tema / dificuldade</button><button type="button" class="ag-btn sec" data-a="hub">Voltar ao menu inicial</button>`;
+}
+function palClick(a, v) {
+    if (!P || !P.r) return; const r = P.r;
+    if (a === 'p_prox') { if (P.i >= RP - 1) finalPal(); else { P.i++; rodadaPal(); } return; }
+    if (r.fim) return;
+    if (a === 'p_tile') { if (!r.tiles[v].u) { r.tiles[v].u = true; r.cur.push(v); r.msg = ''; pintarPal(); } }
+    else if (a === 'p_apagar') { const i = r.cur.pop(); if (i !== undefined) r.tiles[i].u = false; r.msg = ''; pintarPal(); }
+    else if (a === 'p_enviar') enviarPal();
+    else if (a === 'p_emb') { limparPal(); const cs = emb(r.tiles.map(x => x.c)); r.tiles.forEach((x, i) => { x.c = cs[i]; }); pintarPal(); }
+    else if (a === 'p_dica') dicaPal();
+    else if (a === 'p_fim') { if (confirm('Concluir esta rodada?')) fimPal('fim'); }
+}
+
 // ---------- eventos ----------
 box.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a, v = b.dataset.v;
     if (a === 'tema') { cfg.tema = v; ls.set('anagCfg', cfg); menu(); }
+    else if (a === 'modo') { cfg.modo = v; ls.set('anagCfg', cfg); menu(); }
     else if (a === 'dif') { cfg.dif = v; ls.set('anagCfg', cfg); menu(); }
     else if (a === 'jogar') jogar();
     else if (a === 'menu') menu();
-    else if (a === 'hub') { clearInterval(S && S.timer); mostrarTela('telaHub'); }
+    else if (a === 'hub') { clearInterval(S && S.timer); clearInterval(P && P.timer); mostrarTela('telaHub'); }
     else if (a === 'sair') { if (confirm('Sair da partida? A pontuação será perdida.')) menu(); }
+    else if (a.slice(0, 2) === 'p_') palClick(a, +v);
     else if (!S || !S.r) return;
     else if (a === 'tile') colocar(+v);
     else if (a === 'slot') tirar(+v);
@@ -302,6 +431,15 @@ box.addEventListener('click', e => {
     else if (a === 'prox') proxima();
 });
 document.addEventListener('keydown', e => {
+    if (!ov.classList.contains('escondido') && tela === 'pal' && P && P.r) {
+        const t0 = e.target && e.target.tagName; if (t0 === 'INPUT' || t0 === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Enter') { e.preventDefault(); P.r.fim ? palClick('p_prox') : enviarPal(); }
+        else if (P.r.fim) return;
+        else if (e.key === 'Backspace') { e.preventDefault(); palClick('p_apagar'); }
+        else if (e.key === ' ') { e.preventDefault(); palClick('p_emb'); }
+        else if (e.key.length === 1) { const c = norm(e.key); if (c.length === 1) { const ti = P.r.tiles.findIndex(x => x.c === c && !x.u); if (ti >= 0) palClick('p_tile', ti); } }
+        return;
+    }
     if (ov.classList.contains('escondido') || tela !== 'jogo' || !S || !S.r) return;
     const t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Enter') { e.preventDefault(); if (S.r.fim) proxima(); return; }
