@@ -10,21 +10,27 @@ let G = null, tela = 'menu', raf = 0;
 
 const css = document.createElement('style');
 css.textContent = `
-#telaCobrinha{background:radial-gradient(#1b5e20,#0a2a0e);align-items:flex-start}
-.cb-caixa{width:min(520px,100%);margin:auto;color:#fff;display:flex;flex-direction:column;gap:10px}
-.cb-caixa h1{margin:4px 0;text-align:center}.cb-sub{text-align:center;margin:0;color:#cfe8d2;font-size:14px}
-.cb-chip,.cb-btn{font:inherit;color:#fff;border:2px solid #c8a64b;border-radius:10px;padding:10px 8px;background:rgba(0,0,0,.35);cursor:pointer;font-weight:bold}
-.cb-chip.on{background:linear-gradient(135deg,#2e7d32,#174a1b);box-shadow:0 0 10px rgba(231,196,92,.5)}
-.cb-chip small{display:block;font-weight:normal;color:#e7c45c;font-size:11px}
-.cb-seg{display:flex;gap:8px}.cb-seg .cb-chip{flex:1}
-.cb-btn{background:#2e7d32;border-color:#8fd19e}.cb-btn.sec{background:#3a3a3a;border-color:#777}.cb-btn.big{padding:14px;font-size:18px;background:linear-gradient(135deg,#e7c45c,#b8912c);color:#1a1200;border-color:#fff3c4}
-.cb-topo{display:flex;align-items:center;gap:8px;justify-content:space-between;font-weight:bold}
-.cb-topo span{background:rgba(0,0,0,.4);border-radius:8px;padding:4px 8px;font-size:14px}
-.cb-tab{width:100%;aspect-ratio:1;border:3px solid #c8a64b;border-radius:12px;background:#0d3b12;touch-action:none;display:block;box-shadow:0 0 14px rgba(0,0,0,.5)}
-.cb-pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center}
-.cb-pad button{font-size:22px;padding:0}.cb-pad .u{grid-column:2}.cb-pad .l{grid-column:1;grid-row:2}.cb-pad .d{grid-column:2;grid-row:2}.cb-pad .r{grid-column:3;grid-row:2}
-.cb-res{background:rgba(0,0,0,.4);border:1px solid #c8a64b;border-radius:12px;padding:12px;text-align:center}.cb-res p{margin:4px 0}
-.cb-est{font-size:34px;text-align:center}
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+#telaCobrinha{background:#0f380f;align-items:flex-start}
+.cb-caixa{--px:'Press Start 2P','Courier New',monospace;width:min(480px,100%);margin:auto;color:#9bbc0f;display:flex;flex-direction:column;gap:12px;font-family:var(--px)}
+.cb-caixa *{font-family:var(--px)!important;border-radius:0!important}
+.cb-caixa h1{margin:4px 0;text-align:center;font-size:20px;color:#9bbc0f;text-shadow:3px 3px 0 #306230;letter-spacing:1px}
+.cb-sub{text-align:center;margin:0;color:#8bac0f;font-size:9px;line-height:1.7}
+.cb-chip,.cb-btn{font-size:10px;color:#9bbc0f;border:4px solid #9bbc0f;padding:10px 6px;background:#0f380f;cursor:pointer;box-shadow:4px 4px 0 #306230;text-transform:uppercase}
+.cb-chip:active,.cb-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #306230}
+.cb-chip.on{background:#9bbc0f;color:#0f380f}
+.cb-chip small{display:block;margin-top:6px;font-size:7px;opacity:.85}
+.cb-seg{display:flex;gap:10px}.cb-seg .cb-chip{flex:1}
+.cb-btn.sec{border-color:#8bac0f;color:#8bac0f}.cb-btn.big{padding:16px;font-size:13px;background:#9bbc0f;color:#0f380f;border-color:#cadc9f}
+.cb-topo{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:10px}
+.cb-topo span{background:#306230;color:#cadc9f;padding:7px 8px;font-size:9px}
+.cb-moldura{position:relative;border:6px solid #9bbc0f;box-shadow:0 0 0 4px #306230,6px 6px 0 4px #071f07;background:#9bbc0f}
+.cb-moldura::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(15,56,15,.10) 0 2px,transparent 2px 4px)}
+.cb-tab{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+.cb-pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:8px;justify-content:center}
+.cb-pad button{font-size:18px;padding:0}.cb-pad .u{grid-column:2}.cb-pad .l{grid-column:1;grid-row:2}.cb-pad .d{grid-column:2;grid-row:2}.cb-pad .r{grid-column:3;grid-row:2}
+.cb-res{background:#306230;border:4px solid #9bbc0f;padding:14px;text-align:center;font-size:10px;line-height:2;color:#cadc9f}.cb-res p{margin:4px 0}
+.cb-est{font-size:28px;text-align:center}
 @media(max-height:700px){.cb-pad{grid-template-rows:repeat(2,42px)}}
 @media(hover:hover) and (pointer:fine){.cb-pad{display:none}}`;
 document.head.appendChild(css);
@@ -42,7 +48,7 @@ function menu() {
     parar(); tela = 'menu';
     const rec = ls.get('cobRec', {}), difs = Object.entries(DIF).map(([k, d]) => `<button type="button" class="cb-chip${cfg.dif === k ? ' on' : ''}" data-a="dif" data-v="${k}">${d.n}<small>×${d.m} pontos</small></button>`).join('');
     box.innerHTML = `<div class="cb-topo"><button type="button" class="cb-btn sec" data-a="hub"><i class="fas fa-arrow-left"></i> Menu</button><span>🏆 Recorde: ${rec[cfg.dif] || 0}</span></div>
-    <h1>🐍 Cobrinha</h1><p class="cb-sub">Coma as maçãs sem bater nas paredes nem em você mesma. A maçã dourada ⭐ vale mais e some rápido.</p>
+    <h1>COBRINHA</h1><p class="cb-sub">Coma as maçãs sem bater nas paredes nem em você mesma. A estrela amarela vale mais e some rápido.</p>
     <div class="cb-seg">${difs}</div><button type="button" class="cb-btn big" data-a="jogar">▶ Jogar</button>
     <p class="cb-sub">Setas ou WASD no teclado; no celular, deslize o dedo no tabuleiro ou use os botões. Espaço pausa.</p>`;
 }
@@ -57,8 +63,8 @@ function jogar() {
     ls.set('cobCfg', cfg); parar();
     G = { cobra: [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }], dir: { x: 1, y: 0 }, fila: [], pts: 0, comidas: 0, ouroFeito: false, comida: null, pausa: false, fim: false, on: true, ult: 0, flash: 0 };
     G.comida = novaComida(); tela = 'jogo';
-    box.innerHTML = `<div class="cb-topo"><button type="button" class="cb-btn sec" data-a="sair">✕</button><b>🐍 Cobrinha</b><span id="cbPts">⭐ 0</span><button type="button" class="cb-btn sec" data-a="pausa" id="cbPausa">⏸</button></div>
-    <canvas id="cbTab" class="cb-tab" width="400" height="400"></canvas>
+    box.innerHTML = `<div class="cb-topo"><button type="button" class="cb-btn sec" data-a="sair">✕</button><b>COBRINHA</b><span id="cbPts">⭐ 0</span><button type="button" class="cb-btn sec" data-a="pausa" id="cbPausa">⏸</button></div>
+    <div class="cb-moldura"><canvas id="cbTab" class="cb-tab" width="320" height="320"></canvas></div>
     <div class="cb-pad"><button type="button" class="cb-btn u" data-a="dir" data-v="u">▲</button><button type="button" class="cb-btn l" data-a="dir" data-v="l">◀</button><button type="button" class="cb-btn d" data-a="dir" data-v="d">▼</button><button type="button" class="cb-btn r" data-a="dir" data-v="r">▶</button></div>`;
     const cv = $('cbTab'); let t0 = null;
     cv.addEventListener('touchstart', e => { t0 = e.touches[0]; }, { passive: true });
@@ -92,25 +98,35 @@ function passo() {
     if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || corpo.some(s => s.x === h.x && s.y === h.y)) return fimJogo();
     G.cobra.unshift(h);
     if (come) {
-        const ouro = G.comida.ouro; G.comidas++; if (!ouro && G.comidas % 5 !== 0) G.ouroFeito = false;
+        const ouro = G.comida.ouro; if (!ouro) G.comidas++; G.ouroFeito = ouro ? true : (G.comidas % 5 === 0 ? false : true);
         G.pts += Math.round((ouro ? 50 : 10) * DIF[cfg.dif].m); G.flash = 6; tom(ouro ? 900 : 620, .09);
         const el = $('cbPts'); if (el) el.textContent = '⭐ ' + G.pts;
         G.comida = novaComida(); if (!G.comida) return fimJogo(true);
     } else G.cobra.pop();
 }
+const SPR = {
+ m: ["....s...","..rrsrr.",".rrrrrrr",".rhrrrrr",".rhrrrrr",".rrrrrrr","..rrrrr.","...r.r.."],
+ e: ["...yy...","...yy...","yyyyyyyy",".yyyyyy.","..yyyy..",".yyyyyy.",".yy..yy.","yy....yy"] };
+const COR = { r: '#d32f2f', h: '#ffb4a8', s: '#0f380f', y: '#ffd600' };
+function sprite(c, k, gx, gy, s, piscar) {
+    const p = s / 8; SPR[k].forEach((lin, y) => lin.split('').forEach((ch, x) => { if (ch === '.') return; c.fillStyle = (piscar && ch === 'y') ? '#fff59d' : COR[ch]; c.fillRect(gx * s + x * p, gy * s + y * p, p, p); }));
+}
 function desenhar() {
-    const cv = $('cbTab'); if (!cv || !G) return; const c = cv.getContext('2d'), s = cv.width / N;
-    c.fillStyle = '#0d3b12'; c.fillRect(0, 0, cv.width, cv.height);
-    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if ((x + y) % 2) { c.fillStyle = 'rgba(255,255,255,.04)'; c.fillRect(x * s, y * s, s, s); }
-    c.font = Math.floor(s * .85) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    if (G.comida) c.fillText(G.comida.ouro ? '⭐' : '🍎', (G.comida.x + .5) * s, (G.comida.y + .55) * s);
-    G.cobra.forEach((p, i) => {
-        c.fillStyle = i === 0 ? '#e7c45c' : (i % 2 ? '#43a047' : '#2e7d32');
-        c.beginPath(); c.roundRect ? c.roundRect(p.x * s + 1, p.y * s + 1, s - 2, s - 2, i === 0 ? 8 : 5) : c.rect(p.x * s + 1, p.y * s + 1, s - 2, s - 2); c.fill();
+    const cv = $('cbTab'); if (!cv || !G) return; const c = cv.getContext('2d'), s = cv.width / N, p = s / 8, piscar = Math.floor(Date.now() / 250) % 2;
+    c.imageSmoothingEnabled = false;
+    c.fillStyle = '#9bbc0f'; c.fillRect(0, 0, cv.width, cv.height);
+    c.fillStyle = '#8bac0f'; for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if ((x + y) % 2) c.fillRect(x * s, y * s, s, s);
+    if (G.comida) { if (G.comida.ouro) sprite(c, 'e', G.comida.x, G.comida.y, s, piscar); else sprite(c, 'm', G.comida.x, G.comida.y, s, 0); }
+    G.cobra.forEach((q, i) => {
+        const x = q.x * s, y = q.y * s;
+        c.fillStyle = '#0f380f'; c.fillRect(x, y, s, s);
+        c.fillStyle = i === 0 ? '#306230' : '#306230'; c.fillRect(x + p, y + p, s - 2 * p, s - 2 * p);
+        if (i > 0) { c.fillStyle = '#8bac0f'; c.fillRect(x + 3 * p, y + 3 * p, 2 * p, 2 * p); }
     });
-    const h = G.cobra[0], o = [[-.2, -.15], [.2, -.15]];
-    c.fillStyle = '#1a1200'; o.forEach(([a, b]) => { const dx = G.dir.x, dy = G.dir.y; c.beginPath(); c.arc((h.x + .5 + a * (dy ? 1 : 0) + dx * .2 + (dx ? 0 : 0)) * s, (h.y + .5 + b * (dx ? 1 : 0) + dy * .2 + (dy ? 0 : -0)) * s, s * .07, 0, 7); c.fill(); });
-    if (G.pausa) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = '#fff'; c.font = 'bold 34px sans-serif'; c.fillText('⏸ Pausado', cv.width / 2, cv.height / 2); }
+    const h = G.cobra[0], hx = h.x * s, hy = h.y * s, d = G.dir; c.fillStyle = '#9bbc0f';
+    if (d.x) { const ex = d.x > 0 ? 5 : 1; c.fillRect(hx + ex * p, hy + 2 * p, 2 * p, 2 * p); c.fillRect(hx + ex * p, hy + 4 * p, 2 * p, 2 * p); }
+    else { const ey = d.y > 0 ? 5 : 1; c.fillRect(hx + 2 * p, hy + ey * p, 2 * p, 2 * p); c.fillRect(hx + 4 * p, hy + ey * p, 2 * p, 2 * p); }
+    if (G.pausa) { c.fillStyle = 'rgba(15,56,15,.75)'; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = '#9bbc0f'; c.font = "16px 'Press Start 2P','Courier New',monospace"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('PAUSA', cv.width / 2, cv.height / 2); }
 }
 function pausar() { if (!G || G.fim) return; G.pausa = !G.pausa; const b = $('cbPausa'); if (b) b.textContent = G.pausa ? '▶' : '⏸'; if (!G.pausa) G.ult = performance.now(); desenhar(); }
 function fimJogo(venceu) {
