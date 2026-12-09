@@ -96,9 +96,9 @@ function pushLinha() {
     const lim = Math.floor((PY - 14 - TOP) / BH); if (G.blocos.some(b => b.r >= lim)) fimJogo();
 }
 function passo(dt) {
-    const dir = (teclas.r ? 1 : 0) - (teclas.l ? 1 : 0), VM = 620 * dt;
-    if (dir) { G.px += dir * VM; G.alvo = G.px; } else if (G.joy) { G.px += G.joy * VM * 1.15; G.alvo = G.px; }
-    else { const dx = G.alvo - G.px; G.px += Math.max(-VM * 2, Math.min(VM * 2, dx)); }
+    const dir = (teclas.r ? 1 : 0) - (teclas.l ? 1 : 0), VM = 330 * dt;
+    if (dir) { G.px += dir * VM; G.alvo = G.px; } else if (G.joy) { G.px += G.joy * VM; G.alvo = G.px; }
+    else { const dx = G.alvo - G.px; G.px += Math.max(-VM * 1.8, Math.min(VM * 1.8, dx)); }
     G.px = Math.max(G.pw / 2, Math.min(W - G.pw / 2, G.px)); G.alvo = Math.max(G.pw / 2, Math.min(W - G.pw / 2, G.alvo));
     if (G.pwT > 0 && (G.pwT -= dt) <= 0) G.pw = 44; if (G.lentoT > 0) G.lentoT -= dt;
     const alvoW = G.pwT > 0 ? 70 : 44; G.pw += (alvoW - G.pw) * Math.min(1, dt * 10);

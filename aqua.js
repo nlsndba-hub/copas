@@ -10,8 +10,19 @@ const PEGS = [{ x: 100, top: 205, v: 10 }, { x: 150, top: 108, v: 30 }, { x: 200
 const JETS = [{ x: 54, a: .16, k: 'l' }, { x: 246, a: -.16, k: 'r' }];
 const CORES = ['#e53935', '#1e40d8', '#2e9e3a', '#fdd835', '#e53935', '#1e40d8', '#2e9e3a', '#fdd835'];
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-let cfg = Object.assign({ dif: 'normal' }, ls.get('aqCfg', {})); if (!DIF[cfg.dif]) cfg.dif = 'normal';
+let cfg = Object.assign({ dif: 'normal', tilt: true }, ls.get('aqCfg', {})); if (!DIF[cfg.dif]) cfg.dif = 'normal';
 let G = null, raf = 0, tela = 'menu', teclas = { l: 0, r: 0 };
+// INCLINAÇÃO DO CELULAR: as argolas soltas escorregam para o lado em que o aparelho foi inclinado.
+let tilt = 0, tiltAlvo = 0, tiltOuvindo = false;
+function ouvirTilt() {
+    if (tiltOuvindo) return;
+    const ligar = () => { tiltOuvindo = true; window.addEventListener('deviceorientation', e => {
+        if (e.gamma == null) return; const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+        if (ang === 90 || ang === 270 || ang === -90) { tiltAlvo = 0; return; }
+        let d = Math.max(-45, Math.min(45, ang === 180 ? -e.gamma : e.gamma)); if (Math.abs(d) < 3) d = 0; tiltAlvo = Math.sin(d * Math.PI / 180);
+    }); };
+    try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') ligar(); }).catch(() => {}); else if ('DeviceOrientationEvent' in window) ligar(); } catch (e) {}
+}
 const wallL = y => 8 + Math.max(0, y) / H * 12, wallR = y => W - wallL(y);
 
 const css = document.createElement('style');
@@ -55,7 +66,7 @@ function menu() {
     box.innerHTML = `<div class="aq-topo"><button type="button" class="aq-btn sec" data-a="hub"><i class="fas fa-arrow-left"></i> Menu</button><span>🏆 ${rec[cfg.dif] ? fmt(rec[cfg.dif]) : '--'}</span></div>
     <h1>ARGOLINHAS<br>D'ÁGUA</h1><p class="aq-sub">Aperte os dois botões para soltar jatos de água e empurrar as argolas para cima. Encaixe todas nos pinos — o do meio é o mais alto e vale mais!</p>
     <div class="aq-seg">${difs}</div><button type="button" class="aq-btn big" data-a="jogar">▶ Jogar</button>
-    <p class="aq-sub">Segure os botões (ou toque rápido) para controlar a força. Teclado: ← → ou Z X.</p>`;
+    <p class="aq-sub">Segure os botões (ou toque rápido) para controlar a força. Incline o celular para as argolas soltas escorregarem (botão 📲 liga/desliga). Teclado: ← → ou Z X.</p>`;
 }
 function novo() {
     const d = DIF[cfg.dif], rings = [];
@@ -67,8 +78,8 @@ function novo() {
     G = { rings, pegs: PEGS.map(p => ({ ...p, n: 0 })), p: { l: 0, r: 0 }, bol: [], t: 0, tempo: 0, ac: 0, pts: 0, fim: false, on: true, ult: 0, d, onda: 0 };
 }
 function jogar() {
-    ls.set('aqCfg', cfg); parar(); novo(); tela = 'jogo';
-    box.innerHTML = `<div class="aq-topo"><button type="button" class="aq-btn sec" data-a="sair">✕</button><b>ARGOLINHAS</b><span id="aqInfo">⏱ 0:00 · 0/${G.d.q}</span><button type="button" class="aq-btn sec" data-a="reiniciar">↻</button></div>
+    ouvirTilt(); ls.set('aqCfg', cfg); parar(); novo(); tela = 'jogo';
+    box.innerHTML = `<div class="aq-topo"><button type="button" class="aq-btn sec" data-a="sair">✕</button><span id="aqInfo">⏱ 0:00 · 0/${G.d.q}</span><button type="button" class="aq-btn sec${cfg.tilt ? ' on' : ''}" data-a="tilt" id="aqTilt" title="Inclinar o celular move as argolas">📲</button><button type="button" class="aq-btn sec" data-a="reiniciar">↻</button></div>
     <div class="aq-toy"><div class="aq-lid"></div><div class="aq-vidro"><canvas id="aqTab" class="aq-tab" width="${W * 2}" height="${H * 2}"></canvas></div>
     <div class="aq-base"><button type="button" class="aq-bot" data-k="l" aria-label="Jato esquerdo">💧</button><div class="aq-etq">Argolinhas<small>JOGO D'ÁGUA</small></div><button type="button" class="aq-bot" data-k="r" aria-label="Jato direito">💧</button></div></div>
     <p class="aq-ajuda">Pontos: pino alto 30 · médio 20 · baixo 10</p>`;
@@ -85,7 +96,7 @@ function loop(t) {
     desenhar();
 }
 function sim(dt) {
-    G.t += dt; G.tempo += dt;
+    G.t += dt; G.tempo += dt; tilt += (tiltAlvo - tilt) * Math.min(1, dt * 6);
     // pressão dos jatos: sobe rápido ao apertar, cai ao soltar
     for (const k of ['l', 'r']) { const alvo = teclas[k] ? 1 : 0; G.p[k] += (alvo - G.p[k]) * Math.min(1, dt * (alvo ? 9 : 5)); }
     const A = G.d.A, rs = G.rings, kd = 2.4;
@@ -93,7 +104,7 @@ function sim(dt) {
         if (r.st) { caida(r, dt); continue; }
         let ax = 0, ay = 0, at = 0;
         const sub = Math.max(0, Math.min(1, (r.y - SURF) / R)), g = 700 + (150 - 700) * sub, k = .05 + (kd - .05) * sub;
-        ay += g;
+        ay += g; if (cfg.tilt) ax += tilt * 1100 * (.4 + .6 * sub);
         for (const j of JETS) {
             const p = G.p[j.k]; if (p < .02 || sub < .2) continue;
             const dx = r.x - j.x, dy = r.y - FLOOR, ux = Math.sin(j.a), uy = -Math.cos(j.a), al = dx * ux + dy * uy, pp = -dx * uy + dy * ux;
@@ -107,7 +118,7 @@ function sim(dt) {
         r.wth += (at - Math.sin(2 * r.th) * (3 + 5 * sub) - r.wth * (1 + 2 * sub)) * dt; r.th += r.wth * dt;
         r.x += r.vx * dt; r.y += r.vy * dt;
         if (r.y < RC) { r.y = RC; r.vy = Math.abs(r.vy) * .3; }
-        if (r.y > FLOOR - 4) { r.y = FLOOR - 4; r.vy = -Math.abs(r.vy) * .15; r.vx *= .9; }
+        if (r.y > FLOOR - 4) { r.y = FLOOR - 4; r.vy = -Math.abs(r.vy) * .15; r.vx *= 1 - 3 * dt; }
         const l = wallL(r.y) + RC, rr = wallR(r.y) - RC;
         if (r.x < l) { r.x = l; r.vx = Math.abs(r.vx) * .3; } else if (r.x > rr) { r.x = rr; r.vx = -Math.abs(r.vx) * .3; }
     }
@@ -173,7 +184,7 @@ function desenhar() {
     c.fillStyle = '#e3f4fb'; c.fillRect(0, 0, W, H);
     const gr = c.createLinearGradient(0, SURF, 0, H); gr.addColorStop(0, '#bfe6f6'); gr.addColorStop(1, '#6db8e0'); c.fillStyle = gr;
     c.beginPath(); c.moveTo(0, H); c.lineTo(0, SURF);
-    const amp = 1.5 + G.onda * 30; for (let x = 0; x <= W; x += 6) c.lineTo(x, SURF + Math.sin(x * .05 + G.t * 2.2) * amp + Math.sin(x * .13 - G.t * 3.1) * amp * .5);
+    const amp = 1.5 + G.onda * 30; for (let x = 0; x <= W; x += 6) c.lineTo(x, SURF - (cfg.tilt ? (x - W / 2) * tilt * .2 : 0) + Math.sin(x * .05 + G.t * 2.2) * amp + Math.sin(x * .13 - G.t * 3.1) * amp * .5);
     c.lineTo(W, H); c.closePath(); c.fill();
     c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 6; for (let i = 0; i < 4; i++) { const x = 40 + i * 70 + Math.sin(G.t * .6 + i) * 12; c.beginPath(); c.moveTo(x, SURF + 10); c.lineTo(x - 18, H); c.stroke(); }
     // jatos (névoa)
@@ -197,6 +208,7 @@ box.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, v = b.dataset.v;
     if (a === 'dif') { cfg.dif = v; ls.set('aqCfg', cfg); menu(); }
     else if (a === 'jogar' || a === 'reiniciar') jogar();
+    else if (a === 'tilt') { cfg.tilt = !cfg.tilt; ls.set('aqCfg', cfg); b.classList.toggle('on', cfg.tilt); }
     else if (a === 'menu') menu();
     else if (a === 'hub') { parar(); mostrarTela('telaJogosAntigos'); }
     else if (a === 'sair') { if (confirm('Sair da partida?')) menu(); }
