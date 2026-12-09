@@ -147,7 +147,7 @@ box.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a;
     if (a === 'jogar') jogar();
     else if (a === 'menu') menu();
-    else if (a === 'hub') { clearTimeout(tm); S = null; pararAudio(); mostrarTela('telaHub'); }
+    else if (a === 'hub') { clearTimeout(tm); S = null; pararAudio(); mostrarTela('telaRaciocinio'); }
     else if (a === 'audio') { au ? pararAudio() : tocarAudio(); }
     else if (a === 'escada') { S.escada = !S.escada; tela(); }
     else if (a === 'op') { if (S && S.fase === 'perg') { S.sel = +b.dataset.k; tela(); } }

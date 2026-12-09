@@ -42,11 +42,45 @@
             <p class="sub">Escolha uma categoria.</p>
             <div class="modo-botoes">
                 <button type="button" id="btnHubCarteado" class="btn-modo-grande"><i class="fas fa-clone"></i><strong>Carteado</strong><small>Copas, Sueca, Poker, Blackjack, Truco, Buraco e mais</small></button>
-                <button type="button" id="btnHubAnagrama" class="btn-modo-grande"><i class="fas fa-shuffle"></i><strong>Anagrama</strong><small>Desembaralhe filmes, times, brincadeiras e muito mais (anos 80 a 2026)</small></button>
-                <button type="button" id="btnHubCobrinha" class="btn-modo-grande"><i style="font-style:normal">🐍</i><strong>Cobrinha</strong><small>Coma as maçãs e cresça sem bater nas paredes</small></button>
-                <button type="button" id="btnHubMilhao" class="btn-modo-grande"><i style="font-style:normal">💰</i><strong>Show do Milhão</strong><small>16 perguntas, 5 níveis de dificuldade e ajudas — até R$ 1 milhão</small></button>
+                <button type="button" id="btnHubRaciocinio" class="btn-modo-grande"><i style="font-style:normal">🧠</i><strong>Raciocínio</strong><small>Anagrama e Show do Milhão</small></button>
+                <button type="button" id="btnHubCelular" class="btn-modo-grande"><i style="font-style:normal">📱</i><strong>Celular do velho</strong><small>Cobrinha, como nos celulares de antigamente</small></button>
+                <button type="button" id="btnHubAntigos" class="btn-modo-grande"><i style="font-style:normal">🕹️</i><strong>Jogos antigos</strong><small>Racha Cuca e outras brincadeiras de infância</small></button>
             </div>
             <button type="button" id="btnHubSair" class="btn-mini" style="margin-top:14px">Trocar de usuário</button>
+        </div>
+    </div>
+
+    <div id="telaRaciocinio" class="tela-overlay escondido">
+        <div class="selecao-box caixa-modo">
+            <button type="button" class="btn-voltar-jogo btn-cat-voltar"><i class="fas fa-arrow-left"></i> Menu</button>
+            <h1>🧠 Raciocínio</h1>
+            <p class="sub">Escolha o jogo.</p>
+            <div class="modo-botoes">
+                <button type="button" id="btnHubAnagrama" class="btn-modo-grande"><i class="fas fa-shuffle"></i><strong>Anagrama</strong><small>Desembaralhe filmes, times, brincadeiras e muito mais (anos 80 a 2026)</small></button>
+                <button type="button" id="btnHubMilhao" class="btn-modo-grande"><i style="font-style:normal">💰</i><strong>Show do Milhão</strong><small>16 perguntas, 5 níveis de dificuldade e ajudas — até R$ 1 milhão</small></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="telaCelularVelho" class="tela-overlay escondido">
+        <div class="selecao-box caixa-modo">
+            <button type="button" class="btn-voltar-jogo btn-cat-voltar"><i class="fas fa-arrow-left"></i> Menu</button>
+            <h1>📱 Celular do velho</h1>
+            <p class="sub">Escolha o jogo.</p>
+            <div class="modo-botoes">
+                <button type="button" id="btnHubCobrinha" class="btn-modo-grande"><i style="font-style:normal">🐍</i><strong>Cobrinha</strong><small>Coma as maçãs e cresça sem bater nas paredes</small></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="telaJogosAntigos" class="tela-overlay escondido">
+        <div class="selecao-box caixa-modo">
+            <button type="button" class="btn-voltar-jogo btn-cat-voltar"><i class="fas fa-arrow-left"></i> Menu</button>
+            <h1>🕹️ Jogos antigos</h1>
+            <p class="sub">Escolha o jogo.</p>
+            <div class="modo-botoes">
+                <button type="button" id="btnHubRacha" class="btn-modo-grande"><i style="font-style:normal">🧩</i><strong>Racha Cuca</strong><small>Quebra-cabeça de deslizar com as imagens da estampa</small></button>
+            </div>
         </div>
     </div>
 
@@ -329,10 +363,12 @@
     <script src="blackjack.js?v=1"></script>
     <script src="anagrama_pal.js?v=1"></script>
     <script src="anagrama.js?v=3"></script>
-    <script src="cobrinha.js?v=3"></script>
+    <script src="cobrinha.js?v=4"></script>
     <script src="perguntas_milhao.js?v=1"></script>
-    <script src="milhao.js?v=1"></script>
-    <script src="radio-topo.js?v=2"></script>
+    <script src="milhao.js?v=2"></script>
+    <script src="racha.js?v=1"></script>
+    <script src="categorias.js?v=1"></script>
+    <script src="radio-topo.js?v=3"></script>
     <script src="jogos.js?v=3"></script>
     <script src="jogos2.js?v=3"></script>
 </body>

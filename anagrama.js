@@ -335,7 +335,7 @@ box.addEventListener('click', e => {
     else if (a === 'dif') { cfg.dif = v; ls.set('anagCfg', cfg); menu(); }
     else if (a === 'jogar') jogar();
     else if (a === 'menu') menu();
-    else if (a === 'hub') { clearInterval(S && S.timer); clearInterval(P && P.timer); mostrarTela('telaHub'); }
+    else if (a === 'hub') { clearInterval(S && S.timer); clearInterval(P && P.timer); mostrarTela('telaRaciocinio'); }
     else if (a === 'sair') { if (confirm('Sair da partida? A pontuação será perdida.')) menu(); }
     else if (a.slice(0, 2) === 'p_') palClick(a, +v);
     else if (!S || !S.r) return;

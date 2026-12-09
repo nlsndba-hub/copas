@@ -159,7 +159,7 @@ box.addEventListener('click', e => {
     if (a === 'dif') { cfg.dif = v; ls.set('cobCfg', cfg); menu(); }
     else if (a === 'jogar') jogar();
     else if (a === 'menu') menu();
-    else if (a === 'hub') { parar(); mostrarTela('telaHub'); }
+    else if (a === 'hub') { parar(); mostrarTela('telaCelularVelho'); }
     else if (a === 'sair') { if (G && !G.fim) G.pausa = true; if (confirm('Sair da partida? A pontuação será perdida.')) menu(); else if (G && !G.fim) { G.pausa = false; G.ult = performance.now(); } }
     else if (a === 'pausa') pausar();
     else if (a === 'dir') virar(v);
