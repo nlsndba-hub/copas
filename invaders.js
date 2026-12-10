@@ -46,7 +46,7 @@ css.textContent = `
 .iv-est{font-size:28px;text-align:center}
 @media(pointer:coarse){.iv-moldura{width:min(100%,calc((100vh - 400px) * .75));min-width:230px;align-self:center}}
 @media(hover:hover) and (pointer:fine){.iv-moldura{width:min(100%,calc((100vh - 330px) * .75));min-width:230px;align-self:center}}
-.iv-fogo{flex:0 0 34%!important;font-size:13px!important}`;
+.iv-fogo{flex:0 0 38%!important;font-size:9px!important;line-height:1.5}`;
 document.head.appendChild(css);
 const ov = document.createElement('div'); ov.id = 'telaInvaders'; ov.className = 'tela-overlay escondido';
 ov.innerHTML = '<div class="iv-caixa" id="ivCaixa"></div>'; document.body.appendChild(ov);
@@ -63,7 +63,7 @@ function menu() {
     box.innerHTML = `<div class="iv-topo"><button type="button" class="iv-btn sec" data-a="hub"><i class="fas fa-arrow-left"></i> Menu</button><span>🏆 Recorde: ${rec[cfg.dif] || 0}</span></div>
     <h1>INVASORES</h1><p class="iv-sub">Defenda a Terra! Destrua a frota alienígena antes que ela chegue ao solo. Os escudos protegem, mas se desfazem a cada tiro. Acerte a nave-mãe vermelha para ganhar pontos extras.</p>
     <div class="iv-seg">${difs}</div><button type="button" class="iv-btn big" data-a="jogar">▶ Jogar</button>
-    <p class="iv-sub">Use o analógico para mover e o botão ATIRAR (pode segurar). Teclado: ◀ ▶ move · Espaço atira · P pausa.</p>`;
+    <p class="iv-sub">O tiro é automático: é só mover a nave com o analógico! O botão AUTO liga/desliga (desligado, toque no tabuleiro ou segure Espaço para atirar). Teclado: ◀ ▶ move · P pausa.</p>`;
 }
 function escudos() {
     const m = new Uint8Array(W * H);
@@ -77,19 +77,20 @@ function onda(n, mantem) {
 }
 function jogar() {
     ls.set('ivCfg', cfg); parar(); tela = 'jogo'; const d = DIF[cfg.dif];
-    G = { px: W / 2, joy: 0, pts: 0, vid: d.vid, extra: 1500, pausa: false, fim: false, on: true, ult: 0, d, tt: 0 };
+    G = { auto: true, px: W / 2, joy: 0, pts: 0, vid: d.vid, extra: 1500, pausa: false, fim: false, on: true, ult: 0, d, tt: 0 };
     onda(1);
     box.innerHTML = `<div class="iv-topo"><button type="button" class="iv-btn sec" data-a="sair">✕</button><b>INVASORES</b><span id="ivInfo">⭐ 0</span><button type="button" class="iv-btn sec" data-a="pausa" id="ivPausa">⏸</button></div>
     <div class="iv-moldura"><canvas id="ivTab" class="iv-tab" width="${W}" height="${H}"></canvas></div>
-    <div class="iv-ctl"><div class="iv-joy" id="ivJoy"><div class="iv-knob" id="ivKnob"></div></div><button type="button" class="iv-btn iv-fogo" id="ivFogo">ATIRAR</button></div>`;
+    <div class="iv-ctl"><div class="iv-joy" id="ivJoy"><div class="iv-knob" id="ivKnob"></div></div><button type="button" class="iv-btn iv-fogo on" id="ivFogo">AUTO: LIGADO</button></div>`;
     const jy = $('ivJoy'), kn = $('ivKnob'); let jid = null;
     const mj = e => { const r = jy.getBoundingClientRect(), R = r.width / 2 - 8; let dd = (e.clientX - (r.left + r.width / 2)) / R; dd = Math.max(-1, Math.min(1, dd)); G.joy = Math.abs(dd) < .06 ? 0 : Math.sign(dd) * Math.pow(Math.abs(dd), .8); kn.style.transform = `translateX(${dd * R}px)`; };
     const sj = () => { jid = null; if (G) G.joy = 0; kn.style.transform = ''; };
     jy.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; try { jy.setPointerCapture(jid); } catch (x) {} mj(e); });
     jy.addEventListener('pointermove', e => { if (e.pointerId === jid) mj(e); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => jy.addEventListener(t, sj));
-    const fg = $('ivFogo'); fg.addEventListener('pointerdown', e => { e.preventDefault(); teclas.f = 1; fg.classList.add('p'); try { fg.setPointerCapture(e.pointerId); } catch (x) {} });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => fg.addEventListener(t, () => { teclas.f = 0; fg.classList.remove('p'); }));
+    const fg = $('ivFogo'), cv = $('ivTab');
+    fg.addEventListener('click', () => { G.auto = !G.auto; fg.textContent = G.auto ? 'AUTO: LIGADO' : 'AUTO: DESLIGADO'; fg.classList.toggle('on', G.auto); });
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); teclas.f = 1; }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => { teclas.f = 0; }));
     info(); G.ult = performance.now(); raf = requestAnimationFrame(loop);
 }
 const info = () => { const e = $('ivInfo'); if (e && G) e.textContent = `⭐ ${G.pts}`; };
@@ -111,7 +112,7 @@ function passo(dt) {
     const dir = (teclas.r ? 1 : 0) - (teclas.l ? 1 : 0); G.px += (dir || G.joy) * 105 * dt;
     G.px = Math.max(7, Math.min(W - 7, G.px));
     G.cd -= dt;
-    if ((teclas.f || teclas.sp) && !G.pb && G.cd <= 0) { G.pb = { x: Math.round(G.px), y: PY - 2 }; G.cd = .12; tom(900, .09, .04, 'square', 300); }
+    if ((G.auto || teclas.f || teclas.sp) && !G.pb && G.cd <= 0) { G.pb = { x: Math.round(G.px), y: PY - 2 }; G.cd = .12; tom(900, .09, .04, 'square', 300); }
     if (G.pb) { // tiro do jogador: avança pixel a pixel (escudos), depois confere aliens/ufo/tiros
         let rest = 260 * dt, b = G.pb;
         while (rest > 0 && G.pb) { const s = Math.min(1, rest); b.y -= s; rest -= s; if (b.y < 18) { G.pb = null; G.expl.push({ x: b.x, y: 18, t: .25, k: 'b' }); break; } if (acertaEscudo(b.x, Math.round(b.y), 2)) { G.pb = null; break; } if (acertaAlien(b)) { G.pb = null; break; } }

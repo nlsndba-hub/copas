@@ -231,6 +231,26 @@ css2.textContent = `.ag-tile.d{opacity:.3;box-shadow:none}
 .ag-pb.f{background:linear-gradient(#fff6d6,#e7c45c);border-color:#8a6d1a;color:#2a1d00}
 .ag-pb.h{color:#e7c45c;border-color:#e7c45c}.ag-pb.m{color:#ff8a80;border-color:#ff8a80}`;
 document.head.appendChild(css2);
+const css3 = document.createElement('style');
+css3.textContent = `.ag-caixa{--leg:Verdana,'Atkinson Hyperlegible',Lexend,Tahoma,Arial,sans-serif;font-family:var(--leg)}
+.ag-caixa .ag-tile,.ag-caixa .ag-slot,.ag-caixa .ag-cur b,.ag-caixa .ag-pb,.ag-caixa .ag-ext b{font-family:var(--leg)!important;font-weight:800!important;letter-spacing:.02em;text-transform:uppercase}
+.ag-caixa .ag-tile{width:min(58px,12.5vw);height:min(62px,13.5vw);font-size:min(34px,7.4vw)!important;line-height:1;background:#fffbe8;color:#000;border:3px solid #3b2a00;border-radius:12px;box-shadow:0 4px 0 #6b4f00;margin:2px}
+.ag-caixa .ag-tile:active{transform:translateY(3px);box-shadow:0 1px 0 #6b4f00}
+.ag-caixa .ag-tiles{gap:9px}
+.ag-caixa .ag-slot{width:min(42px,9.6vw);height:min(52px,11.5vw);font-size:min(28px,6.4vw)!important;color:#fff;border-width:3px}
+.ag-caixa .ag-slot.ch{background:#1b5e20;border-color:#fff}
+.ag-caixa .ag-cur{min-height:56px;font-size:15px;line-height:1.5}
+.ag-caixa .ag-cur b{width:min(42px,10vw);height:min(48px,11vw);font-size:min(28px,6.4vw)!important;background:#fffbe8;color:#000;border:2px solid #3b2a00}
+.ag-caixa .ag-pb{width:24px;height:28px;font-size:17px!important;border-width:2px}
+.ag-caixa .ag-pb.f{background:#fffbe8;color:#000;border-color:#3b2a00}
+.ag-caixa .ag-pcol h4{font-size:12px;letter-spacing:.08em}
+.ag-caixa .ag-dica,.ag-caixa .ag-msg,.ag-caixa .ag-sub{font-size:16px;line-height:1.55}
+.ag-caixa .ag-msg{min-height:26px;font-size:17px}
+.ag-caixa .ag-btn,.ag-caixa .ag-chip{font-family:var(--leg);font-size:15px;padding:12px 8px;letter-spacing:.02em}
+.ag-ext{margin-top:8px;text-align:center;font-size:14px;line-height:2;color:#e7c45c}
+.ag-ext b{display:inline-block;margin:2px 4px;padding:2px 8px;background:#fffbe8;color:#000;border:2px solid #3b2a00;border-radius:8px;font-size:16px}
+@media(max-height:640px){.ag-caixa .ag-tile{height:min(54px,12vw)}}`;
+document.head.appendChild(css3);
 function sortearPal() {
     const dados = window.ANAG_PAL || {}, chaves = Object.keys(dados).filter(k => dados[k] && dados[k].length);
     const vistos = new Set(ls.get('anagVistosPal', [])), pool = [];
@@ -268,7 +288,7 @@ function gridPal(r) {
     return '<div class="ag-pgrid">' + Object.keys(cols).sort((x, y) => x - y).map(n => `<div class="ag-pcol"><h4>${n} LETRAS</h4>${cols[n].map(w => {
         const ach = r.achadas.has(w), h = r.dica[w] || 0;
         const dw = ac(w); return '<div class="ag-pw">' + w.split('').map((c, k) => `<span class="ag-pb${ach ? ' f' : r.fim ? ' m' : k < h ? ' h' : ''}">${ach || r.fim || k < h ? dw[k] : '·'}</span>`).join('') + '</div>';
-    }).join('')}</div>`).join('') + '</div>';
+    }).join('')}</div>`).join('') + '</div>' + (r.extras.size ? `<div class="ag-ext">✨ Extras que você achou: ${[...r.extras].map(w => `<b>${ac(w)}</b>`).join('')}</div>` : '');
 }
 function pintarPal() {
     const r = P.r, tot = r.it.main.length;
