@@ -151,14 +151,14 @@ function pintar() {
         corpo = `<div class="ag-res"><b>${tit}</b><p>${r.it.r}${r.it.a ? ' (' + r.it.a + ')' : ''}</p><p>${r.it.d}</p>${r.fim === 'acerto' ? `<p><b>+${r.ganho}</b> pontos${S.seq > 1 ? ` · sequência ${S.seq}🔥` : ''}</p>` : ''}</div>
         <button type="button" class="ag-btn big" data-a="prox">${ult ? 'Ver resultado' : 'Próxima ▶'}</button>`;
     } else {
-        corpo = `<div class="ag-tiles">${r.tiles.map((x, i) => `<button type="button" class="ag-tile${x.u ? ' u' : ''}" data-a="tile" data-v="${i}">${x.d}</button>`).join('')}</div>
+        corpo = `<div class="ag-tiles" style="--n:${r.tiles.length}">${r.tiles.map((x, i) => `<button type="button" class="ag-tile${x.u ? ' u' : ''}" data-a="tile" data-v="${i}">${x.d}</button>`).join('')}</div>
         <p class="ag-msg" id="agMsg">${r.msg}</p>
         <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="emb">🔀 Embaralhar</button><button type="button" class="ag-btn sec" data-a="lim">⌫ Limpar</button>
         <button type="button" class="ag-btn" data-a="dica">💡 Dica (-${d === 0 ? 15 : 25})</button><button type="button" class="ag-btn sec" data-a="pular">⏭ Pular</button></div>`;
     }
     box.innerHTML = `<div class="ag-topo"><button type="button" class="ag-btn sec" data-a="sair">✕</button><b>🔀 Anagrama</b><span>${S.i + 1}/${RODADAS}</span><span>⭐ ${S.pts}</span></div>
     <div class="ag-barra"><i id="agBarra" style="width:${r.rest / r.tot * 100}%"></i></div><div class="ag-sub" id="agTempo">${Math.ceil(r.rest)}s</div>
-    <div class="ag-dica">${dica}</div><div id="agSlots" class="${r.erro ? 'ag-shake' : ''}">${padraoHTML(r)}</div>${corpo}`;
+    <div class="ag-dica">${dica}</div><div id="agSlots" style="--n:${r.alvo.length}" class="${r.erro ? 'ag-shake' : ''}">${padraoHTML(r)}</div>${corpo}`;
     r.erro = false;
 }
 function colocar(ti) {
@@ -251,6 +251,19 @@ css3.textContent = `.ag-caixa{--leg:Verdana,'Atkinson Hyperlegible',Lexend,Tahom
 .ag-ext b{display:inline-block;margin:2px 4px;padding:2px 8px;background:#fffbe8;color:#000;border:2px solid #3b2a00;border-radius:8px;font-size:16px}
 @media(max-height:640px){.ag-caixa .ag-tile{height:min(54px,12vw)}}`;
 document.head.appendChild(css3);
+const css4 = document.createElement('style');
+css4.textContent = `.ag-caixa{--av:calc(min(100vw,560px) - 28px)}
+.ag-caixa .ag-tiles{flex-wrap:wrap;gap:6px;margin:4px 0}
+.ag-caixa .ag-tile{flex:0 0 auto;width:clamp(28px,calc((var(--av) - 6px*(var(--n,7) - 1))/var(--n,7)),54px);height:clamp(36px,calc((var(--av) - 6px*(var(--n,7) - 1))/var(--n,7)*1.1),60px);font-size:clamp(18px,calc((var(--av) - 6px*(var(--n,7) - 1))/var(--n,7)*.62),32px)!important;margin:0;padding:0;border-width:2px;border-radius:9px}
+.ag-caixa .ag-pats{gap:8px 14px}.ag-caixa .ag-pal{gap:3px;flex-wrap:nowrap}
+.ag-caixa .ag-slot{flex:0 0 auto;width:clamp(22px,calc((var(--av) - 4px*var(--n,7))/var(--n,7)),42px);height:clamp(30px,calc((var(--av) - 4px*var(--n,7))/var(--n,7)*1.25),52px);font-size:clamp(16px,calc((var(--av) - 4px*var(--n,7))/var(--n,7)*.7),28px)!important;border-width:2px;padding:0;margin:0}
+.ag-caixa .ag-cur{gap:3px}.ag-caixa .ag-cur b{width:clamp(24px,8.5vw,38px);height:clamp(30px,10vw,44px);font-size:clamp(16px,5.6vw,26px)!important}
+.ag-caixa .ag-pgrid{gap:10px 12px;max-height:36vh;overflow-y:auto;align-content:flex-start;justify-content:center;padding:2px}
+.ag-caixa .ag-pcol{flex:0 0 auto}.ag-caixa .ag-pw{flex-wrap:nowrap;gap:2px;margin-bottom:3px}
+.ag-caixa .ag-pb{flex:0 0 auto;width:20px;height:24px;font-size:14px!important;border-width:1.5px;padding:0;line-height:1}
+.ag-caixa .ag-ctl{gap:6px}.ag-caixa .ag-ctl .ag-btn{flex:1 1 70px;padding:10px 4px;font-size:14px}
+.ag-caixa .ag-dica,.ag-caixa .ag-sub{font-size:14px;line-height:1.4}.ag-caixa .ag-dica{min-height:36px}`;
+document.head.appendChild(css4);
 function sortearPal() {
     const dados = window.ANAG_PAL || {}, chaves = Object.keys(dados).filter(k => dados[k] && dados[k].length);
     const vistos = new Set(ls.get('anagVistosPal', [])), pool = [];
@@ -298,7 +311,7 @@ function pintarPal() {
         corpo = `<div class="ag-res"><b>${tit}</b><p>${r.achadas.size} de ${tot} palavras · ${r.extras.size} extras</p><p><b>+${r.ganho}</b> pontos nesta rodada</p></div>
         <button type="button" class="ag-btn big" data-a="p_prox">${ult ? 'Ver resultado' : 'Próxima ▶'}</button>`;
     } else {
-        corpo = `<div class="ag-tiles">${r.tiles.map((x, i) => `<button type="button" class="ag-tile${x.u ? ' d' : ''}" data-a="p_tile" data-v="${i}">${x.c}</button>`).join('')}</div>
+        corpo = `<div class="ag-tiles" style="--n:${r.tiles.length}">${r.tiles.map((x, i) => `<button type="button" class="ag-tile${x.u ? ' d' : ''}" data-a="p_tile" data-v="${i}">${x.c}</button>`).join('')}</div>
         <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="p_emb">🔀 Embaralhar</button><button type="button" class="ag-btn sec" data-a="p_dica">💡 Dica (-15)</button></div>
         <div class="ag-cur ${r.erro ? 'ag-shake' : ''}">${r.cur.length ? ac(r.cur.map(i => r.tiles[i].c).join('')).split('').map(c => `<b>${c}</b>`).join('') : 'Toque nas letras para formar uma palavra'}</div>
         <p class="ag-msg">${r.msg}</p>
