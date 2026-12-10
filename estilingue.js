@@ -125,7 +125,7 @@ function parar() { cancelAnimationFrame(raf); raf = 0; if (G) G.on = false; }
 function menu() {
     parar(); G = null; tela = 'menu';
     box.innerHTML = `<div class="es-topo"><button type="button" class="es-b sec" data-a="hub"><i class="fas fa-arrow-left"></i> Menu</button><span class="es-din">${R$(SV.money)}</span></div>
-    <h1>🎯 ESTILINGUE</h1><p class="es-sub">Pássaros, pombos, morcegos e outros bichos voadores cruzam o céu. Puxe o elástico, solte a pedra e ganhe dinheiro! Cabeçada vale mais, e acertos em sequência rendem bônus. Mas atenção: errar o tiro custa dinheiro! Os bichos se assustam e desviam quando a pedra passa perto! Derrube um bicho em cima de outro para fazer dominó e procure os bichos dourados (valem x5). Gaste na loja para melhorar o estilingue, as pedras e os elásticos.</p>
+    <h1>🎯 ESTILINGUE</h1><p class="es-sub">Pássaros, pombos, morcegos e outros bichos voadores cruzam o céu. Puxe o elástico, solte a pedra e ganhe dinheiro! Cabeçada vale mais, e acertos em sequência rendem bônus. Mas atenção: errar o tiro custa dinheiro! Os bichos se assustam e desviam quando a pedra passa perto! Procure os bichos dourados (valem x5). Gaste na loja para melhorar o estilingue, as pedras e os elásticos.</p>
     <div class="es-res">Rodada de ${ROUND / 60} minutos<br>🏆 Melhor rodada: <b>${R$(SV.best)}</b><br>🎯 Bichos acertados: ${SV.hits}</div>
     <button type="button" class="es-b big" data-a="jogar">▶ Jogar</button><button type="button" class="es-b" data-a="loja">🛒 Loja</button>
     <p class="es-sub">Arraste na tela para trás (como num estilingue de verdade) e solte. Segure para ver a mira de rastro: estilingues e elásticos melhores mostram um rastro maior. Bichos grandes (elite 💪 e chefes 👑) aguentam vários tiros: use pedras e combos mais fortes!</p>`;
@@ -258,7 +258,6 @@ function passo(dtReal) {
     for (const o of G.cr) {
         if (o.st === 'v') { mover(o, dt); if (o.flash > 0) o.flash -= dtReal; if (o.psn) { o.psn.t -= dt; o.psn.tk -= dt; if (o.psn.tk <= 0) { o.psn.tk = .5; acerto(o, o.psn.s, 3); } if (o.psn && o.psn.t <= 0) o.psn = null; } }
         else if (o.st === 'ko') {
-            if (o.src && Math.abs(o.vx) + Math.abs(o.vy) > 140) for (const q of G.cr) { if (q.st === 'v' && Math.hypot(q.x - o.x, q.y - o.y) < o.d.r + q.d.r + 8) { acerto(q, o.src, 2); tom(300, .08, .05, 'square'); } }
             o.vx *= 1 - .35 * dt; o.vy += 900 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.ang += o.wv * dt;
             if (o.x < 12) { o.x = 12; o.vx = Math.abs(o.vx) * .6; } else if (o.x > W - 12) { o.x = W - 12; o.vx = -Math.abs(o.vx) * .6; }
             if (o.y >= o.landY) { o.y = o.landY; if (Math.abs(o.vy) > 70) { o.vy *= -.35; o.vx *= .6; o.wv *= .5; tom(120, .06, .04, 'sine'); } else { o.vy = 0; o.vx *= .8; o.wv *= .7; if (Math.abs(o.vx) < 14) { o.st = 'des'; o.ts = 0; o.ang = Math.round(o.ang / Math.PI) * Math.PI; } } }
