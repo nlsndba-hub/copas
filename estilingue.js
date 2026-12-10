@@ -84,10 +84,10 @@ function parar() { cancelAnimationFrame(raf); raf = 0; if (G) G.on = false; }
 function menu() {
     parar(); G = null; tela = 'menu';
     box.innerHTML = `<div class="es-topo"><button type="button" class="es-b sec" data-a="hub"><i class="fas fa-arrow-left"></i> Menu</button><span class="es-din">${R$(SV.money)}</span></div>
-    <h1>🎯 ESTILINGUE</h1><p class="es-sub">Bichos passam pelo céu, pelo muro e pelo chão. Puxe o elástico, solte a pedra e ganhe dinheiro! Cabeçada vale mais, e acertos em sequência rendem bônus. Mas atenção: errar o tiro custa dinheiro! A altura do arco decide a camada: tiro baixo pega bicho do chão, médio o muro e lançamento alto o céu. Derrube um bicho em cima de outro para fazer dominó e procure os bichos dourados (valem x5). Gaste na loja para melhorar o estilingue, as pedras e os elásticos.</p>
+    <h1>🎯 ESTILINGUE</h1><p class="es-sub">Bichos passam pelo céu, pelo muro e pelo chão. Puxe o elástico, solte a pedra e ganhe dinheiro! Cabeçada vale mais, e acertos em sequência rendem bônus. Mas atenção: errar o tiro custa dinheiro! A pedra voa para dentro da tela: no começo do voo acerta os bichos do chão, depois os do muro e por fim os do céu, e ela encolhe ao se afastar. Acerte na hora certa! Derrube um bicho em cima de outro para fazer dominó e procure os bichos dourados (valem x5). Gaste na loja para melhorar o estilingue, as pedras e os elásticos.</p>
     <div class="es-res">Rodada de ${ROUND / 60} minutos<br>🏆 Melhor rodada: <b>${R$(SV.best)}</b><br>🎯 Bichos acertados: ${SV.hits}</div>
     <button type="button" class="es-b big" data-a="jogar">▶ Jogar</button><button type="button" class="es-b" data-a="loja">🛒 Loja</button>
-    <p class="es-sub">Arraste na tela para trás (como num estilingue de verdade) e solte. Enquanto puxa, a faixa colorida mostra qual camada o tiro vai atingir.</p>`;
+    <p class="es-sub">Arraste na tela para trás (como num estilingue de verdade) e solte. Sem mira: confie no olho e na prática!</p>`;
 }
 function loja() {
     parar(); tela = 'loja'; const e = SV.eq, own = SV.own;
@@ -113,8 +113,8 @@ function montar() {
     const solta = e => { if (G && G.pull && e.pointerId === G.pid) soltar(); };
     ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, solta));
 }
-const LANES = [['c', '☁️ CÉU', 0, '#4fc3f7', 0, MURO0], ['m', '🧱 MURO', 0, '#ff8a65', MURO0, 460], ['g', '🌱 CHÃO', 0, '#9be37f', 460, H]];
-const laneDe = (x, y, st) => { const vy = (AY - y) * K * st.pow, ap = vy < 0 ? y - vy * vy / (2 * G_) : y; return ap < MURO0 ? 'c' : ap < 460 ? 'm' : 'g'; };
+const camada = s => { const d = s.vida * 520; return d < 230 ? 'g' : d < 600 ? 'm' : 'c'; };
+const esc = s => 1.3 - .8 * Math.min(1, s.vida * 520 / 900);
 const fmt = s => { s = Math.ceil(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 // ------------------------------------------------ estilingue
@@ -127,11 +127,11 @@ function puxar(p) {
 function soltar() {
     const p = G.pull; G.pull = null; const dx = AX - p.x, dy = AY - p.y, d = Math.hypot(dx, dy);
     G.band.vx = dx * 18; G.band.vy = dy * 18; G.band.snap = .35;
-    if (d < 14) return; const s = G.st, k = K * s.pow, m = s.multi, sh = { n: m, hit: false }, lane = laneDe(p.x, p.y, s);
+    if (d < 14) return; const s = G.st, k = K * s.pow, m = s.multi, sh = { n: m, hit: false };
     for (let i = 0; i < m; i++) {
         const off = i - (m - 1) / 2; let vx = dx * k, vy = dy * k, x = p.x, y = p.y;
         if (s.sling.fan) { const a = off * .17, ca = Math.cos(a), sa = Math.sin(a), nx = vx * ca - vy * sa; vy = vx * sa + vy * ca; vx = nx; } else if (m > 1) { x += -dy / d * off * 16; y += dx / d * off * 16; }
-        G.pd.push({ x, y, vx, vy, r: s.st.r, drag: s.st.drag * .4, st: s.st, pr: s.pr, sh, lane, hits: 0, pier: (s.st.pierce || 0) + (s.pr.pier || 0), vida: 0, solo: 0, ang: 0 });
+        G.pd.push({ x, y, vx, vy, r: s.st.r, drag: s.st.drag * .4, st: s.st, pr: s.pr, sh, tp: [], hits: 0, pier: (s.st.pierce || 0) + (s.pr.pier || 0), vida: 0, solo: 0, ang: 0 });
     }
     tom(180 + d * 2, .14, .06, 'triangle', 520);
 }
@@ -147,8 +147,9 @@ function spawn(z, inicio) {
     let dir = Math.random() < .5 ? 1 : -1; 
     let x = inicio ? 60 + Math.random() * (W - 40) : (dir > 0 ? -50 : W + 50), y;
     
-    if (z === 'm') y = [285, 325, 365][Math.floor(Math.random() * 3)]; else if (z === 'c') y = 50 + Math.random() * 150; else y = 495 + Math.random() * 60;
+    if (z === 'm') y = [285, 325, 365][Math.floor(Math.random() * 3)]; else if (z === 'c') y = 50 + Math.random() * 150; else y = 535 + Math.random() * 55;
     const o = { tipo, z, d, x, y, y0: y, dir, v, ph: Math.random() * 6.28, age: Math.random() * 5, st: 'v', vx: 0, vy: 0, ang: 0, wv: 0, par: Math.random() * 2, hop: 0, landY: z === 'g' ? y : 480 + Math.random() * 90 };
+    o.sc = z === 'g' ? 1.3 : z === 'm' ? 1.05 : .85;
     if (!inicio && Math.random() < .07) { o.gold = true; o.v *= 1.3; }
     G.cr.push(o);
 }
@@ -181,14 +182,14 @@ function acerto(o, s, sec) {
     G.fx.push({ k: 't', x: o.x, y: o.y - 24, t: 1.3, txt: (o.gold ? '⭐ DOURADO! ' : '') + (sec === 2 ? '💥 DOMINÓ! ' : '') + (cab ? '🎯 CABEÇA! ' : '') + '+' + R$(val) + (G.streak > 1 ? ` x${G.streak}` : ''), c: cab ? '#ffd54f' : '#9be37f' });
     nocaute(o, s, sec ? { x: o.x, y: o.y } : { x: s.x, y: s.y }); if (!sec) { tom(cab ? 880 : 640, .12, .06, 'square'); setTimeout(() => tom(1040, .14, .05, 'triangle'), 70); }
     const e = $('esDin'); if (e) e.textContent = R$(G.ganho);
-    if (!sec) efeitos(s, o);
+    if (!sec) { G.hs = .09; G.shake = Math.max(G.shake || 0, cab ? .5 : .3); efeitos(s, o); }
 }
 function efeitos(s, o) {
-    const pr = s.pr, perto = r => G.cr.filter(q => q !== o && q.st === 'v' && q.z === s.lane && Math.hypot(q.x - o.x, q.y - o.y) <= r);
+    const pr = s.pr, perto = r => G.cr.filter(q => q !== o && q.st === 'v' && q.z === o.z && Math.hypot(q.x - o.x, q.y - o.y) <= r);
     if (pr.burn) { G.fx.push({ k: 'ex', x: o.x, y: o.y, t: .45, R: pr.burn, c: '#ff7a18' }); perto(pr.burn).forEach(q => acerto(q, s, 1)); }
-    if (pr.boom) { G.fx.push({ k: 'ex', x: o.x, y: o.y, t: .5, R: pr.boom, c: '#ffd54f' }); perto(pr.boom).forEach(q => acerto(q, s, 1)); tom(90, .3, .08, 'sawtooth', 40); }
-    if (pr.frz) { (pr.frzAll ? ['g', 'm', 'c'] : [s.lane]).forEach(l => G.frz[l] = Math.max(G.frz[l], pr.frz)); G.fx.push({ k: 't', x: o.x, y: o.y - 46, t: 1, txt: '❄ Congelado!', c: '#b3e5fc' }); }
-    if (pr.chain) { let cur = o; for (let i = 0; i < pr.chain; i++) { let b = null, bd = 160; for (const q of G.cr) { if (q.st !== 'v' || q.z !== s.lane) continue; const d = Math.hypot(q.x - cur.x, q.y - cur.y); if (d < bd) { bd = d; b = q; } } if (!b) break; G.fx.push({ k: 'zap', x: cur.x, y: cur.y, x2: b.x, y2: b.y, t: .3 }); acerto(b, s, 1); cur = b; } }
+    if (pr.boom) { G.shake = .9; G.fx.push({ k: 'ex', x: o.x, y: o.y, t: .5, R: pr.boom, c: '#ffd54f' }); perto(pr.boom).forEach(q => acerto(q, s, 1)); tom(90, .3, .08, 'sawtooth', 40); }
+    if (pr.frz) { (pr.frzAll ? ['g', 'm', 'c'] : [o.z]).forEach(l => G.frz[l] = Math.max(G.frz[l], pr.frz)); G.fx.push({ k: 't', x: o.x, y: o.y - 46, t: 1, txt: '❄ Congelado!', c: '#b3e5fc' }); }
+    if (pr.chain) { let cur = o; for (let i = 0; i < pr.chain; i++) { let b = null, bd = 160; for (const q of G.cr) { if (q.st !== 'v' || q.z !== o.z) continue; const d = Math.hypot(q.x - cur.x, q.y - cur.y); if (d < bd) { bd = d; b = q; } } if (!b) break; G.fx.push({ k: 'zap', x: cur.x, y: cur.y, x2: b.x, y2: b.y, t: .3 }); acerto(b, s, 1); cur = b; } }
 }
 
 // ------------------------------------------------ simulação
@@ -198,7 +199,7 @@ function loop(t) {
     if (!G.pausa && !G.fim) passo(dt); desenhar();
 }
 function passo(dtReal) {
-    const dt = dtReal * (G.pull ? G.st.slow : 1); G.t += dt;
+    G.hs = Math.max(0, (G.hs || 0) - dtReal); G.shake = Math.max(0, (G.shake || 0) - dtReal * 2); const dt = dtReal * (G.pull ? G.st.slow : 1) * (G.hs > 0 ? .2 : 1); G.t += dt;
     G.tempo -= dtReal; const et = $('esTempo'); if (et) et.textContent = '⏱ ' + fmt(Math.max(0, G.tempo)); if (G.tempo <= 0) return fimRodada();
     G.rec = Math.max(0, G.rec - dtReal); for (const k in G.frz) G.frz[k] = Math.max(0, G.frz[k] - dt);
     for (const z of ['m', 'c', 'g']) { G.spawn[z] -= dt; const n = G.cr.filter(o => o.z === z && o.st === 'v').length; if (G.spawn[z] <= 0) { G.spawn[z] = z === 'g' ? 2.2 + Math.random() * 1.5 : 1.3 + Math.random() * 1.2; if (n < (z === 'g' ? 3 : 5)) spawn(z); } }
@@ -207,6 +208,7 @@ function passo(dtReal) {
         else if (o.st === 'ko') {
             if (o.src && Math.abs(o.vx) + Math.abs(o.vy) > 140) for (const q of G.cr) { if (q.st === 'v' && q.z === o.z && Math.hypot(q.x - o.x, q.y - o.y) < o.d.r + q.d.r + 8) { acerto(q, o.src, 2); tom(300, .08, .05, 'square'); } }
             o.vy += 900 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.ang += o.wv * dt;
+            if (o.x < 12) { o.x = 12; o.vx = Math.abs(o.vx) * .6; } else if (o.x > W - 12) { o.x = W - 12; o.vx = -Math.abs(o.vx) * .6; }
             if (o.y >= o.landY) { o.y = o.landY; if (Math.abs(o.vy) > 70) { o.vy *= -.35; o.vx *= .6; o.wv *= .5; tom(120, .06, .04, 'sine'); } else { o.vy = 0; o.vx *= .8; o.wv *= .7; if (Math.abs(o.vx) < 14) { o.st = 'des'; o.ts = 0; o.ang = Math.round(o.ang / Math.PI) * Math.PI; } } }
         } else if (o.st === 'des') { o.ts += dt; if (o.ts > 2.2) { o.st = 'pisca'; o.ts = 0; } } else if (o.st === 'pisca') { o.ts += dt; if (o.ts > .3 * 6) o.st = 'fora'; }
     }
@@ -216,15 +218,16 @@ function passo(dtReal) {
         const n = Math.max(1, Math.ceil(Math.hypot(s.vx, s.vy) * dt / 4)); 
         for (let i = 0; i < n && !s.morta; i++) {
             s.vx -= s.vx * s.drag * h; s.vy += (G_ - s.vy * s.drag) * h; s.x += s.vx * h; s.y += s.vy * h;
-            for (const o of G.cr) { if (o.st !== 'v' || o.z !== s.lane || (s.ign && s.ign.includes(o))) continue; const hx = o.d.len / 2, cx = Math.max(o.x - hx, Math.min(o.x + hx, s.x)), dx = s.x - cx, dy = s.y - o.y; if (dx * dx + dy * dy <= (s.r + o.d.r) * (s.r + o.d.r)) { s.hits++; acerto(o, s); (s.ign = s.ign || []).push(o); if (s.pier > 0) { s.pier--; s.vx *= .8; } else { s.vx *= -.15; s.vy = Math.abs(s.vy) * .1 + 60; s.drag = .5; } break; } }
+            for (const o of G.cr) { if (o.st !== 'v' || o.z !== camada(s) || (s.ign && s.ign.includes(o))) continue; const hx = o.d.len / 2 * o.sc, cx = Math.max(o.x - hx, Math.min(o.x + hx, s.x)), dx = s.x - cx, dy = s.y - o.y; if (dx * dx + dy * dy <= (s.r * esc(s) + o.d.r * o.sc) * (s.r * esc(s) + o.d.r * o.sc)) { s.hits++; acerto(o, s); (s.ign = s.ign || []).push(o); if (s.pier > 0) { s.pier--; s.vx *= .8; } else { s.vx *= -.15; s.vy = Math.abs(s.vy) * .1 + 60; s.drag = .5; } break; } }
             if (s.y > H - 14) { s.y = H - 14; if (Math.abs(s.vy) > 120) { s.vy *= -.3; s.vx *= .6; } else { s.vy = 0; s.vx *= .9; s.solo += h; } }
         }
-        if (s.x < -60 || s.x > W + 60 || s.vida > 6 || s.solo > .7) s.morta = true;
-        if (s.st.tr && !s.morta) { const tc = s.st.tr; for (let q = 0; q < 2; q++) G.fx.push({ k: 'tr', x: s.x + (Math.random() - .5) * 4, y: s.y + (Math.random() - .5) * 4, t: .35 + Math.random() * .2, r: 2 + Math.random() * 3.5, c: tc[Math.floor(Math.random() * tc.length)] }); }
+        if (s.x < -60 || s.x > W + 60 || s.vida > 3 || s.solo > .35) s.morta = true;
+        s.tp.push([s.x, s.y]); if (s.tp.length > 16) s.tp.shift();
+        if (s.st.tr && !s.morta) { const tc = s.st.tr; for (let q = 0; q < 2; q++) G.fx.push({ k: 'tr', x: s.x + (Math.random() - .5) * 4, y: s.y + (Math.random() - .5) * 4, t: .35 + Math.random() * .2, vy: s.st.burn ? -45 : 0, r: 2 + Math.random() * 3.5, c: tc[Math.floor(Math.random() * tc.length)] }); }
         if (s.morta && !s.cnt) { s.cnt = 1; if (--s.sh.n <= 0 && !s.sh.hit) falha(); }
     }
     G.pd = G.pd.filter(s => !s.morta);
-    for (const f of G.fx) { f.t -= dtReal; if (f.k === 'p') { f.x += f.vx * dtReal; f.y += f.vy * dtReal; f.vy += 600 * dtReal; } else if (f.k === 't') f.y -= 30 * dtReal; } G.fx = G.fx.filter(f => f.t > 0);
+    for (const f of G.fx) { f.t -= dtReal; if (f.k === 'p') { f.x += f.vx * dtReal; f.y += f.vy * dtReal; f.vy += 600 * dtReal; } else if (f.k === 't') f.y -= 30 * dtReal; else if (f.k === 'tr') f.y += (f.vy || 0) * dtReal; } G.fx = G.fx.filter(f => f.t > 0);
     const b = G.band; if (!G.pull) { const ax = AX - b.x, ay = AY - b.y; b.vx += ax * 260 * dtReal; b.vy += ay * 260 * dtReal; b.vx *= .88; b.vy *= .88; b.x += b.vx * dtReal; b.y += b.vy * dtReal; }
     for (const n of G.nuvens) { n.x += 6 * n.s * dtReal; if (n.x > W + 60) n.x = -80; }
 }
@@ -260,8 +263,8 @@ function desenharBicho(c, o, ko, al) {
     const t = ko ? 0 : o.age * (o.z === 'c' ? 1 : 1.2), d = o.d;
     c.save(); c.globalAlpha = al == null ? 1 : al;
     if (o.gold && !ko) { c.globalAlpha = .35 + .2 * Math.sin(o.age * 8); E(c, o.x, o.y, d.len * .6 + 8, d.r + 10, '#ffd54f'); c.globalAlpha = al == null ? 1 : al; }
-    if (!ko && o.z !== 'c') E(c, o.x, o.y + d.r + 3, d.len * .5, 3.5, 'rgba(0,0,0,.28)');
-    c.translate(o.x, o.y); c.scale(1.22, 1.22); if (o.dir < 0 && !ko) c.scale(-1, 1); c.rotate(o.ang);
+    if (!ko && o.z !== 'c') E(c, o.x, o.y + (d.r + 3) * o.sc, d.len * .5 * o.sc, 3.5 * o.sc, 'rgba(0,0,0,.28)');
+    c.translate(o.x, o.y); c.scale(1.22 * o.sc, 1.22 * o.sc); if (o.dir < 0 && !ko) c.scale(-1, 1); c.rotate(o.ang);
     if (o.tipo === 'sabia' || o.tipo === 'bemtevi' || o.tipo === 'canario') DRAW.passaro(c, t, ko, d.cor, o.tipo === 'canario' ? .85 : 1); else if (o.tipo === 'sapo') DRAW.sapo(c, t, ko, o); else DRAW[o.tipo](c, t, ko, o);
     if (!ko && G.frz[o.z] > 0) { c.globalAlpha = .5; E(c, 0, 0, d.len * .5 + 4, d.r + 5, '#8fd8ff'); c.globalAlpha = 1; c.strokeStyle = '#e1f5fe'; c.lineWidth = 1.5; c.stroke(); }
     c.restore();
@@ -293,11 +296,10 @@ function estilingue(c) {
     if (st.slow < 1 && G.pull) { c.strokeStyle = bc; c.globalAlpha = .5; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, 14, 0, 6.2832); c.stroke(); c.globalAlpha = 1; }
 }
 function desenhar() {
-    const cv = $('esTab'); if (!cv || !G) return; const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, W, H);
-    cenario(c); const LN = G.pull ? laneDe(G.pull.x, G.pull.y, G.st) : null;
-    if (LN) { const L = LANES.find(l => l[0] === LN); c.globalAlpha = .17; c.fillStyle = L[3]; c.fillRect(0, L[4], W, L[5] - L[4]); c.globalAlpha = .9; c.font = 'bold 13px Verdana,Arial'; c.textAlign = 'left'; c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 3; c.strokeText(L[1], 8, L[4] + 54 > L[5] ? L[4] + 18 : L[4] + 54); c.fillText(L[1], 8, L[4] + 54 > L[5] ? L[4] + 18 : L[4] + 54); c.globalAlpha = 1; }
+    const cv = $('esTab'); if (!cv || !G) return; const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, W, H); if (G.shake > 0) c.translate((Math.random() - .5) * G.shake * 14, (Math.random() - .5) * G.shake * 14);
+    cenario(c);
     const vivos = G.cr.filter(o => o.st === 'v').sort((a, b) => a.y - b.y), kos = G.cr.filter(o => o.st !== 'v');
-    for (const o of vivos) desenharBicho(c, o, false, !LN || o.z === LN ? 1 : .5);
+    for (const o of vivos) desenharBicho(c, o, false, 1);
     for (const o of kos) {
         if (o.st === 'pisca' && Math.floor(o.ts / .15) % 2) continue; // 3 piscadas
         desenharBicho(c, o, true);
@@ -309,7 +311,8 @@ function desenhar() {
         else if (f.k === 'ex') { const p = 1 - f.t / .5; c.globalAlpha = Math.max(0, .75 - p); E(c, f.x, f.y, f.R * (.3 + .7 * Math.min(1, p * 2)), f.R * (.3 + .7 * Math.min(1, p * 2)), f.c); E(c, f.x, f.y, f.R * .4 * (1 - p), f.R * .4 * (1 - p), '#fff'); c.globalAlpha = 1; }
         else if (f.k === 'zap') { c.globalAlpha = Math.min(1, f.t * 4); c.strokeStyle = '#fff59d'; c.lineWidth = 3; c.beginPath(); c.moveTo(f.x, f.y); for (let q = 1; q < 6; q++) c.lineTo(f.x + (f.x2 - f.x) * q / 6 + (Math.random() - .5) * 16, f.y + (f.y2 - f.y) * q / 6 + (Math.random() - .5) * 16); c.lineTo(f.x2, f.y2); c.stroke(); c.globalAlpha = 1; }
     }
-    for (const s of G.pd) { c.save(); c.translate(s.x, s.y); c.scale(s.lane === 'g' ? 1.15 : s.lane === 'c' ? .85 : 1, s.lane === 'g' ? 1.15 : s.lane === 'c' ? .85 : 1); if (s.st.tr) { c.globalAlpha = .45; E(c, 0, 0, s.r + 5, s.r + 5, s.st.tr[0]); c.globalAlpha = 1; } c.rotate(s.ang); E(c, 0, 0, s.r, s.r * .88, s.st.col); E(c, -s.r * .3, -s.r * .3, s.r * .35, s.r * .25, 'rgba(255,255,255,.55)'); c.restore(); }
+    for (const s of G.pd) { const tp = s.tp, n = tp.length; if (n < 2) continue; const col = s.st.tr ? s.st.tr[0] : '#ffffff'; c.lineCap = 'round'; for (let i = 1; i < n; i++) { const a = i / n; c.globalAlpha = a * .55; c.strokeStyle = col; c.lineWidth = s.r * 1.6 * a * esc(s); c.beginPath(); c.moveTo(tp[i - 1][0], tp[i - 1][1]); c.lineTo(tp[i][0], tp[i][1]); c.stroke(); } c.globalAlpha = 1; }
+    for (const s of G.pd) { c.save(); c.translate(s.x, s.y); const k2 = esc(s); c.scale(k2, k2); if (s.st.tr) { c.globalAlpha = .45; E(c, 0, 0, s.r + 5, s.r + 5, s.st.tr[0]); c.globalAlpha = 1; } c.rotate(s.ang); E(c, 0, 0, s.r, s.r * .88, s.st.col); E(c, -s.r * .3, -s.r * .3, s.r * .35, s.r * .25, 'rgba(255,255,255,.55)'); c.restore(); }
         estilingue(c);
     c.textAlign = 'center'; c.font = 'bold 15px Verdana,Arial'; for (const f of G.fx) if (f.k === 't') { c.globalAlpha = Math.min(1, f.t * 2); c.strokeStyle = '#000'; c.lineWidth = 3; c.strokeText(f.txt, Math.max(70, Math.min(W - 70, f.x)), f.y); c.fillStyle = f.c; c.fillText(f.txt, Math.max(70, Math.min(W - 70, f.x)), f.y); c.globalAlpha = 1; }
     if (G.st.combo) { c.font = 'bold 12px Verdana,Arial'; c.fillStyle = '#80d8ff'; c.strokeStyle = '#000'; c.lineWidth = 3; c.textAlign = 'left'; c.strokeText('✨ ' + G.st.combo.n, 8, 38); c.fillText('✨ ' + G.st.combo.n, 8, 38); }
