@@ -296,12 +296,15 @@ function tickPal() {
     if (b) { b.style.width = (r.rest / r.tot * 100) + '%'; b.classList.toggle('baixo', r.rest < r.tot * .25); }
     if (n) n.textContent = Math.ceil(r.rest) + 's';
 }
+const SIG = window.ANAG_SIG || {};
+const sigBox = w => w ? `<div class="ag-sig"><b>${ac(w)}</b>${SIG[w] ? ' — ' + SIG[w] : ' — palavra válida do português'}</div>` : '';
 function gridPal(r) {
+    r.ordem = [];
     const cols = {}; r.it.main.forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); }); [...r.extras].forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); });
     return '<div class="ag-pgrid">' + Object.keys(cols).sort((x, y) => x - y).map(n => `<div class="ag-pcol"><h4>${n} LETRAS</h4>${cols[n].map(w => {
         const ach = r.achadas.has(w) || r.extras.has(w), h = r.dica[w] || 0;
-        const dw = ac(w); return '<div class="ag-pw">' + w.split('').map((c, k) => `<span class="ag-pb${ach ? ' f' : r.fim ? ' m' : k < h ? ' h' : ''}">${ach || r.fim || k < h ? dw[k] : '·'}</span>`).join('') + '</div>';
-    }).join('')}</div>`).join('') + '</div>' + (r.extras.size ? `<div class="ag-ext">✨ Extras que você achou: ${[...r.extras].map(w => `<b>${ac(w)}</b>`).join('')}</div>` : '');
+        const dw = ac(w), cl = ach || r.fim; if (cl) r.ordem.push(w); return '<div class="ag-pw' + (cl ? ' ag-clk' : '') + '"' + (cl ? ` data-a="p_sig" data-v="${r.ordem.length - 1}"` : '') + '>' + w.split('').map((c, k) => `<span class="ag-pb${ach ? ' f' : r.fim ? ' m' : k < h ? ' h' : ''}">${ach || r.fim || k < h ? dw[k] : '·'}</span>`).join('') + '</div>';
+    }).join('')}</div>`).join('') + '</div>' + (r.extras.size ? `<div class="ag-ext">✨ Extras que você achou: ${[...r.extras].map(w => { r.ordem.push(w); return `<b class="ag-clk" data-a="p_sig" data-v="${r.ordem.length - 1}">${ac(w)}</b>`; }).join('')}</div>` : '');
 }
 function pintarPal() {
     const r = P.r, tot = r.it.main.length;
@@ -309,12 +312,13 @@ function pintarPal() {
     if (r.fim) {
         const ult = P.i === RP - 1, tit = r.fim === 'completo' ? '🏆 Achou todas!' : r.fim === 'tempo' ? '⏰ Tempo esgotado' : '✔ Rodada encerrada';
         corpo = `<div class="ag-res"><b>${tit}</b><p>${r.achadas.size} de ${tot} palavras · ${r.extras.size} extras</p><p><b>+${r.ganho}</b> pontos nesta rodada</p></div>
+        ${sigBox(r.sig)}<div class="ag-sub">📖 Toque numa palavra da grade para ver o significado</div>
         <button type="button" class="ag-btn big" data-a="p_prox">${ult ? 'Ver resultado' : 'Próxima ▶'}</button>`;
     } else {
         corpo = `<div class="ag-tiles" style="--n:${r.tiles.length}">${r.tiles.map((x, i) => `<button type="button" class="ag-tile${x.u ? ' d' : ''}" data-a="p_tile" data-v="${i}">${x.c}</button>`).join('')}</div>
         <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="p_emb">🔀 Embaralhar</button><button type="button" class="ag-btn sec" data-a="p_dica">💡 Dica (-15)</button></div>
         <div class="ag-cur ${r.erro ? 'ag-shake' : ''}">${r.cur.length ? ac(r.cur.map(i => r.tiles[i].c).join('')).split('').map(c => `<b>${c}</b>`).join('') : 'Toque nas letras para formar uma palavra'}</div>
-        <p class="ag-msg">${r.msg}</p>
+        <p class="ag-msg">${r.msg}</p>${sigBox(r.sig)}
         <div class="ag-ctl"><button type="button" class="ag-btn sec" data-a="p_apagar">⌫ Apagar</button><button type="button" class="ag-btn ag-env" data-a="p_enviar">ENVIAR</button><button type="button" class="ag-btn sec" data-a="p_fim">Concluir</button></div>`;
     }
     box.innerHTML = `<div class="ag-topo"><button type="button" class="ag-btn sec" data-a="sair">✕</button><b>🔤 Palavras</b><span>${P.i + 1}/${RP}</span><span>⭐ ${P.pts}</span></div>
@@ -330,10 +334,10 @@ function enviarPal() {
     if (r.achadas.has(w) || r.extras.has(w)) { limparPal(); r.msg = 'Você já achou essa 🙂'; return pintarPal(); }
     if (r.it.main.includes(w)) {
         r.achadas.add(w); const g = Math.round((w.length === 7 ? 150 : w.length * 10) * m); addPts(g);
-        limparPal(); r.msg = `✅ ${ac(w)} +${g}${w.length === 7 ? ' — palavra de 7 letras!' : ''}`; tom(660, .1); setTimeout(() => tom(880, .15), 100);
+        limparPal(); r.sig = w; r.msg = `✅ ${ac(w)} +${g}${w.length === 7 ? ' — palavra de 7 letras!' : ''}`; tom(660, .1); setTimeout(() => tom(880, .15), 100);
         if (r.achadas.size === r.it.main.length) { addPts(Math.round(50 * m)); return fimPal('completo'); }
     } else if (r.it.ex.includes(w)) {
-        r.extras.add(w); addPts(5); limparPal(); r.msg = `✨ Extra: ${ac(w)} +5`; tom(600, .1);
+        r.extras.add(w); addPts(5); limparPal(); r.sig = w; r.msg = `✨ Extra: ${ac(w)} +5`; tom(600, .1);
     } else { r.erro = true; r.msg = '❌ Palavra não reconhecida'; tom(160, .25, .07); limparPal(); }
     pintarPal();
 }
@@ -362,6 +366,7 @@ function finalPal() {
 function palClick(a, v) {
     if (!P || !P.r) return; const r = P.r;
     if (a === 'p_prox') { if (P.i >= RP - 1) finalPal(); else { P.i++; rodadaPal(); } return; }
+    if (a === 'p_sig') { r.sig = r.ordem[v]; return pintarPal(); }
     if (r.fim) return;
     if (a === 'p_tile') { if (!r.tiles[v].u) { r.tiles[v].u = true; r.cur.push(v); r.msg = ''; pintarPal(); } }
     else if (a === 'p_apagar') { const i = r.cur.pop(); if (i !== undefined) r.tiles[i].u = false; r.msg = ''; pintarPal(); }
@@ -417,3 +422,21 @@ on('btnCarteadoVoltar', () => mostrarTela('telaHub'));
 on('btnHubAnagrama', () => { JOGO = null; mostrarTela('telaAnagrama'); menu(); });
 on('btnHubSair', () => deslogar('', true));
 })();
+const css5 = document.createElement('style');
+css5.textContent = `.ag-caixa{width:min(760px,100%);gap:12px;padding:6px 4px;--av:calc(min(100vw,760px) - 28px)}
+.ag-caixa .ag-pgrid{max-height:none;overflow:visible;gap:14px 20px;padding:6px 2px}
+.ag-caixa .ag-pw{gap:3px;margin-bottom:6px}
+.ag-caixa .ag-pb{width:26px;height:31px;font-size:17px!important;border-radius:6px}
+.ag-caixa .ag-pcol h4{margin:0 0 6px;font-size:12px}
+.ag-caixa .ag-tiles{gap:9px;margin:8px 0}
+.ag-caixa .ag-tile{width:clamp(34px,calc((var(--av) - 9px*(var(--n,7) - 1))/var(--n,7)),66px);height:clamp(42px,calc((var(--av) - 9px*(var(--n,7) - 1))/var(--n,7)*1.15),74px);font-size:clamp(22px,calc((var(--av) - 9px*(var(--n,7) - 1))/var(--n,7)*.66),38px)!important}
+.ag-caixa .ag-cur{min-height:62px;padding:8px}
+.ag-caixa .ag-cur b{width:clamp(28px,9vw,46px);height:clamp(34px,11vw,54px);font-size:clamp(18px,6vw,30px)!important}
+.ag-caixa .ag-ctl{gap:10px}.ag-caixa .ag-ctl .ag-btn{padding:13px 6px;font-size:16px}
+.ag-caixa .ag-msg{min-height:28px;margin:2px 0}
+.ag-sig{background:rgba(0,0,0,.4);border:2px solid #e7c45c;border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.45;text-align:left}
+.ag-sig b{color:#e7c45c;font-size:18px}
+.ag-clk{cursor:pointer}.ag-pw.ag-clk:hover .ag-pb{border-color:#fff}
+.ag-ext b.ag-clk{cursor:pointer}
+@media(min-width:700px){.ag-caixa .ag-pb{width:30px;height:36px;font-size:19px!important}}`;
+document.head.appendChild(css5);
