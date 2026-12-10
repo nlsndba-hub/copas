@@ -297,9 +297,9 @@ function tickPal() {
     if (n) n.textContent = Math.ceil(r.rest) + 's';
 }
 function gridPal(r) {
-    const cols = {}; r.it.main.forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); });
+    const cols = {}; r.it.main.forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); }); [...r.extras].forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); });
     return '<div class="ag-pgrid">' + Object.keys(cols).sort((x, y) => x - y).map(n => `<div class="ag-pcol"><h4>${n} LETRAS</h4>${cols[n].map(w => {
-        const ach = r.achadas.has(w), h = r.dica[w] || 0;
+        const ach = r.achadas.has(w) || r.extras.has(w), h = r.dica[w] || 0;
         const dw = ac(w); return '<div class="ag-pw">' + w.split('').map((c, k) => `<span class="ag-pb${ach ? ' f' : r.fim ? ' m' : k < h ? ' h' : ''}">${ach || r.fim || k < h ? dw[k] : '·'}</span>`).join('') + '</div>';
     }).join('')}</div>`).join('') + '</div>' + (r.extras.size ? `<div class="ag-ext">✨ Extras que você achou: ${[...r.extras].map(w => `<b>${ac(w)}</b>`).join('')}</div>` : '');
 }
