@@ -36,15 +36,8 @@ const b = document.createElement('button'); b.type = 'button'; b.id = 'btnTelaCh
 const isFs = () => document.fullscreenElement || document.webkitFullscreenElement;
 const ico = () => { b.innerHTML = `<i class="fas fa-${isFs() ? 'compress' : 'expand'}"></i>`; };
 const entrar = () => { try { const r = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
-// Fica em tela cheia até o usuário clicar no botão de tela cheia (ou Ctrl+clique): fechar jogo, voltar, caixas de confirmação etc. não tiram da tela cheia.
-let quer = !!isFs();
-b.onclick = () => { if (isFs()) { quer = false; try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} } else { quer = true; entrar(); } };
-document.addEventListener('click', e => { if (e.ctrlKey && isFs()) quer = false; }, true);
-const mudou = () => { ico(); if (isFs()) quer = true; else if (quer) entrar(); };
-['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, mudou));
-// se o navegador não deixou voltar sozinho (precisa de um toque), volta no próximo toque/tecla
-['pointerup', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, e => { if (quer && !isFs() && !(e.target.closest && e.target.closest('#btnTelaCheia'))) entrar(); }, true));
-// caixas nativas (confirm/alert) tiram a tela cheia no navegador: religa assim que fecham
-['confirm', 'alert', 'prompt'].forEach(n => { const o = window[n]; window[n] = function () { const r = o.apply(window, arguments); if (quer) setTimeout(() => { if (!isFs()) entrar(); }, 0); return r; }; });
+// Entra e sai da tela cheia SOMENTE pelo clique neste botão.
+b.onclick = () => { if (isFs()) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} } else entrar(); };
+['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, ico));
 ico(); document.body.appendChild(b);
 })();

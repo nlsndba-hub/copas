@@ -162,14 +162,6 @@ $('btnIniciarMiquilino').addEventListener('click', async () => {
     JOGO = null;
     tocarIntroUmaVez();
     abrirAcesso();
-    // Tela cheia nunca abre sozinha: sempre pergunta antes.
-    try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen && confirm('Deseja abrir o jogo em tela cheia?')) {
-            await document.documentElement.requestFullscreen();
-        }
-    } catch (err) {
-        console.warn('Não foi possível ativar tela cheia:', err);
-    }
 });
 
 // ================= PERSONAGENS E INÍCIO =================
@@ -2105,26 +2097,11 @@ let camuflado = false;
 
 // Atalhos disponíveis em qualquer tela do site:
 // Ctrl + botão direito: alterna a tela preta.
-// Ctrl + botão esquerdo: alterna o modo de tela cheia.
-function alternarTelaCheia() {
-    if (document.fullscreenElement) {
-        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
-    } else if (document.documentElement.requestFullscreen && confirm('Deseja abrir o jogo em tela cheia?')) {
-        document.documentElement.requestFullscreen().catch(() => {});
-    }
-}
 document.addEventListener('contextmenu', e => {
     if (e.ctrlKey && e.button === 2) {
         e.preventDefault();
         camuflado = !camuflado;
         camuflagem.classList.toggle('ativa', camuflado);
-    }
-}, true);
-document.addEventListener('click', e => {
-    if (e.ctrlKey && e.button === 0) {
-        e.preventDefault();
-        e.stopPropagation();
-        alternarTelaCheia();
     }
 }, true);
 // escolher rádio direto na lista
