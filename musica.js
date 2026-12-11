@@ -6,7 +6,8 @@ const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // ignora maiúsculas, acentos, vírgulas, pontos e demais sinais
 const norm = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[-–—]/g, ' ').replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
-const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sorteio = n => window.crypto && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] % n : Math.floor(Math.random() * n);
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = sorteio(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let fila = [], i = 0, pontos = 0, feito = false;
 
 const css = document.createElement('style');
@@ -27,7 +28,18 @@ if (typeof TELAS !== 'undefined' && !TELAS.includes('telaMusica')) TELAS.push('t
 const cx = ov.firstChild;
 const voltar = '<button type="button" class="btn-sec" data-a="hub">Voltar</button>';
 
-function iniciar() { fila = shuf(window.MUSICAS || []); i = 0; pontos = 0; rodada(); }
+// cada partida começa por uma música diferente das que abriram as partidas anteriores
+function iniciar() {
+    const todas = window.MUSICAS || [];
+    let usadas = [];
+    try { usadas = JSON.parse(localStorage.getItem('musicaInicios')) || []; } catch (e) {}
+    let livres = todas.filter(m => !usadas.includes(m[0]));
+    if (!livres.length) { livres = todas.filter(m => m[0] !== usadas[usadas.length - 1]); usadas = []; }
+    const primeira = shuf(livres.length ? livres : todas)[0];
+    fila = primeira ? [primeira, ...shuf(todas.filter(m => m !== primeira))] : [];
+    if (primeira) try { localStorage.setItem('musicaInicios', JSON.stringify([...usadas, primeira[0]])); } catch (e) {}
+    i = 0; pontos = 0; rodada();
+}
 
 function rodada() {
     if (i >= fila.length) {

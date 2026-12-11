@@ -300,11 +300,11 @@ const SIG = window.ANAG_SIG || {};
 const sigBox = w => w ? `<div class="ag-sig"><b>${ac(w)}</b>${SIG[w] ? ' — ' + SIG[w] : ' — palavra válida do português'}</div>` : '';
 function gridPal(r) {
     r.ordem = [];
-    const cols = {}; r.it.main.forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); }); [...r.extras].forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); });
+    const cols = {}; r.it.main.forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); }); (r.fim ? [...r.extras] : []).forEach(w => { (cols[w.length] = cols[w.length] || []).push(w); });
     return '<div class="ag-pgrid">' + Object.keys(cols).sort((x, y) => x - y).map(n => `<div class="ag-pcol"><h4>${n} LETRAS</h4>${cols[n].map(w => {
         const ach = r.achadas.has(w) || r.extras.has(w), h = r.dica[w] || 0;
         const dw = ac(w), cl = ach || r.fim; if (cl) r.ordem.push(w); return '<div class="ag-pw' + (cl ? ' ag-clk' : '') + '"' + (cl ? ` data-a="p_sig" data-v="${r.ordem.length - 1}"` : '') + '>' + w.split('').map((c, k) => `<span class="ag-pb${ach ? ' f' : r.fim ? ' m' : k < h ? ' h' : ''}">${ach || r.fim || k < h ? dw[k] : '·'}</span>`).join('') + '</div>';
-    }).join('')}</div>`).join('') + '</div>' + (r.extras.size ? `<div class="ag-ext">✨ Extras que você achou: ${[...r.extras].map(w => { r.ordem.push(w); return `<b class="ag-clk" data-a="p_sig" data-v="${r.ordem.length - 1}">${ac(w)}</b>`; }).join('')}</div>` : '');
+    }).join('')}</div>`).join('') + '</div>' + (r.fim && r.extras.size ? `<div class="ag-ext">✨ Extras que você achou: ${[...r.extras].map(w => { r.ordem.push(w); return `<b class="ag-clk" data-a="p_sig" data-v="${r.ordem.length - 1}">${ac(w)}</b>`; }).join('')}</div>` : '');
 }
 function pintarPal() {
     const r = P.r, tot = r.it.main.length;
