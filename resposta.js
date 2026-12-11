@@ -31,13 +31,19 @@ const voltar = '<button type="button" class="btn-sec" data-a="hub">Voltar</butto
 
 // perguntas ainda não vistas vêm primeiro
 function sortear() {
-    const todas = window.RESPOSTAS || [];
+    // 6 gerais + 2 de capitais + 2 extras, embaralhadas
+    const capitais = window.RESPOSTAS_CAPITAIS || [];
+    const c = pegar(capitais, capitais.length ? 2 : 0, 'respostaCapVistas')
+        .concat(pegar(window.RESPOSTAS_EXTRAS || [], 2, 'respostaExtraVistas'));
+    return shuf(pegar(window.RESPOSTAS || [], RODADAS - c.length, 'respostaVistas').concat(c));
+}
+function pegar(todas, qtd, chave) {
     let vistas = [];
-    try { vistas = JSON.parse(localStorage.getItem('respostaVistas')) || []; } catch (e) {}
+    try { vistas = JSON.parse(localStorage.getItem(chave)) || []; } catch (e) {}
     let novas = shuf(todas.filter(q => !vistas.includes(q)));
-    if (novas.length < RODADAS) { novas = novas.concat(shuf(todas.filter(q => vistas.includes(q)))); vistas = []; }
-    const fila = novas.slice(0, RODADAS);
-    try { localStorage.setItem('respostaVistas', JSON.stringify(vistas.concat(fila))); } catch (e) {}
+    if (novas.length < qtd) { novas = novas.concat(shuf(todas.filter(q => vistas.includes(q)))); vistas = []; }
+    const fila = novas.slice(0, qtd);
+    try { localStorage.setItem(chave, JSON.stringify(vistas.concat(fila))); } catch (e) {}
     return fila;
 }
 function iniciar() { S = { fila: sortear(), i: 0, total: 0 }; rodada(); }
