@@ -10,6 +10,7 @@ const token = () => { try { return (localStorage.getItem('fbToken') || '').trim(
 const setToken = t => { try { localStorage.setItem('fbToken', String(t).trim()); } catch (e) {} };
 // Modo padrão: proxy no Supabase (função "football"), token escondido no servidor. Defina window.FB_USAR_PROXY = false para voltar ao modo "colar token".
 const cfgBase = () => (window.FB_CONFIG && FB_CONFIG.base) || (window.MIQ_SUPABASE && window.FB_USAR_PROXY !== false ? window.MIQ_SUPABASE.url + '/functions/v1/football/' : '');
+const sessaoHdr = () => { try { return typeof usuarioAtual !== 'undefined' && usuarioAtual && typeof SES !== 'undefined' && SES.token ? { 'x-usuario': encodeURIComponent(usuarioAtual.usuario), 'x-token': encodeURIComponent(SES.token) } : {}; } catch (e) { return {}; } };   // token exclusivo da sessão de cada jogador
 const proxy = () => !!cfgBase();
 const base = () => proxy() ? cfgBase() : 'https://api.football-data.org/v4/';
 const erro = (c, d) => Object.assign(new Error(c), { codigo: c, detalhe: d || '' });
@@ -35,10 +36,11 @@ function get(path, tx, ttl, so) {
             const esp = ultimo + 6300 - Date.now(); if (esp > 0) await dormir(esp);
             if (g !== ger) throw erro('CANCELADO');
             ultimo = Date.now();
-            let r; try { r = await fetch(base() + path, { headers: proxy() ? (window.MIQ_SUPABASE ? { apikey: MIQ_SUPABASE.anonKey } : {}) : { 'X-Auth-Token': token() } }); } catch (e) { throw erro('REDE', e.message); }
+            let r; try { r = await fetch(base() + path, { headers: proxy() ? Object.assign(window.MIQ_SUPABASE ? { apikey: MIQ_SUPABASE.anonKey } : {}, sessaoHdr()) : { 'X-Auth-Token': token() } }); } catch (e) { throw erro('REDE', e.message); }
             if (r.status === 429) { if (t >= 2) throw erro('LIMITE'); await espera(60, g); continue; }
             if (r.status === 404 && proxy() && !r.headers.get('x-fb-proxy')) throw erro('REDE', 'função "football" não encontrada no Supabase');
             if (r.status === 403 || r.status === 404) { gravar(path, { t: Date.now(), nd: 1 }); throw erro('SEM_ACESSO', r.status); }
+            if (r.status === 401 && proxy()) throw erro('SESSAO');
             if (r.status === 400 || r.status === 401) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} if (/token/i.test(m) || r.status === 401) throw erro('TOKEN', m); gravar(path, { t: Date.now(), nd: 1 }); throw erro('SEM_ACESSO', m); }
             if (!r.ok) throw erro('HTTP', r.status);
             const j = await r.json(), v = tx ? tx(j) : j; gravar(path, { t: Date.now(), v }); return v;

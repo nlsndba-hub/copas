@@ -19,7 +19,7 @@ const marcar = (j, k) => { try { localStorage.setItem('fbV:' + j, JSON.stringify
 U.falha = (e, retry, fim) => {
     if (e.codigo === 'CANCELADO') return; U.retomar = retry;
     const tk = e.codigo === 'SEM_TOKEN' || e.codigo === 'TOKEN';
-    const m = { SEM_TOKEN: 'Cole abaixo o seu token gratuito do football-data.org (ele fica só neste aparelho, não vai para o código).', TOKEN: 'A API recusou o token. Confira e cole de novo.',
+    const m = { SEM_TOKEN: 'Cole abaixo o seu token gratuito do football-data.org (ele fica só neste aparelho, não vai para o código).', SESSAO: 'Entre com o seu usuário e senha do jogo para usar o Futebol Quiz.', TOKEN: 'A API recusou o token. Confira e cole de novo.',
         LIMITE: 'A API bloqueou por excesso de consultas (plano grátis: 10 por minuto). Aguarde 1 minuto e tente de novo.', SEM_ACESSO: 'Seu plano não dá acesso a esses dados. Tente outra competição ou temporada.',
         REDE: 'Falha de conexão com a API' + (e.detalhe ? ' (' + esc(e.detalhe) + ')' : '') + '.', SEM_DADOS: 'Não consegui montar um desafio confiável com os dados disponíveis. Tente outra competição.' }[e.codigo] || 'Erro inesperado (' + esc(e.codigo || e.message) + ').';
     cx.innerHTML = `<div class="fq-bar"><button type="button" class="fq-sair" data-a="central">← Central</button><span></span><span></span></div><h2>😕 Ops</h2><p>${m}</p>` +
