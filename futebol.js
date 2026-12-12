@@ -29,10 +29,11 @@ if (typeof TELAS !== 'undefined' && !TELAS.includes('telaFutebol')) TELAS.push('
 const cx = ov.firstChild;
 let S = null;
 const parar = () => { if (S && S.timer) clearInterval(S.timer); };
+const sairJogo = () => { parar(); A.cancelar(); A.aoStatus = null; };   // cancela consultas pendentes ao sair
 
 // ---------- central ----------
 function central() {
-    parar(); S = null;
+    sairJogo(); S = null;
     const chips = (j, ops) => `<div class="fq-chips">${ops.map(([v, t]) => `<button type="button" class="fq-chip${ESC[j] === v ? ' on' : ''}" data-a="dif" data-j="${j}" data-v="${v}">${t}</button>`).join('')}</div>`;
     const niveis = [['facil', 'Fácil'], ['medio', 'Médio'], ['dificil', 'Difícil']];
     const extra = { quem: chips('quem', niveis), carreira: chips('carreira', niveis), estadio: chips('estadio', [['off', 'Sem cronômetro'], ['on', 'Cronômetro 20s']]) };
@@ -87,13 +88,14 @@ async function sortearEstadio() {
 const sortear = () => S.jogo === 'estadio' ? sortearEstadio() : sortearJogador(S.jogo === 'carreira', S.jogo, S.dif);
 
 // ---------- fluxo ----------
-function iniciar(jogo, liga) { try { localStorage.setItem('fqLiga', liga); } catch (e) {}
+function iniciar(jogo, liga) { A.cancelar(); try { localStorage.setItem('fqLiga', liga); } catch (e) {}
     S = { jogo, liga, ligas: liga === 'mundo' ? A.LIGAS : [liga], dif: ESC[jogo], N: JOGOS[jogo].N, i: 0, pts: 0, ac: 0, er: 0, seq: 0, t0: Date.now(), res: [], pre: null }; proximo(); }
 async function proximo() {
     parar();
     if (S.i >= S.N) return fim();
     const me = S;
-    cx.innerHTML = `<div class="fq-bar"><button type="button" class="fq-sair" data-a="sair">✕ Sair</button><span></span><span></span></div><p class="fq-carga">⚽ Buscando o próximo desafio…</p>`;
+    cx.innerHTML = `<div class="fq-bar"><button type="button" class="fq-sair" data-a="sair">✕ Sair</button><span></span><span></span></div><p class="fq-carga" id="fqCarga">⚽ Buscando o próximo desafio…</p>`;
+    A.aoStatus = m => { const e = $('fqCarga'); if (e) e.textContent = m || '⚽ Buscando o próximo desafio…'; };
     try {
         let d = null;
         if (S.pre) { try { d = await S.pre; } catch (e) { d = null; } S.pre = null; }
@@ -104,8 +106,10 @@ async function proximo() {
         S.jogo === 'estadio' ? telaEstadio() : telaJogador();
         if (S.i < S.N) { const p = sortear(); p.catch(() => {}); S.pre = p; }        // já busca o próximo enquanto você joga
     } catch (e) {
-        if (S !== me) return;
-        falha(e.codigo === 'LIMITE' ? 'Muitas consultas ao servidor. Aguarde cerca de 1 minuto e tente de novo.' : 'Não consegui falar com a base de dados. Confira a internet e tente de novo.<br><small style="opacity:.6">Detalhe técnico: ' + esc((e.codigo || 'erro') + ' ' + (e.detalhe || e.message || '')) + '</small>');
+        if (S !== me || e.codigo === 'CANCELADO') return;
+        console.error('Futebol Quiz:', e);
+        const det = '<br><small style="opacity:.6">Detalhe técnico: ' + esc((e.codigo || 'erro interno') + ' ' + (e.detalhe || e.message || '')) + '</small>';
+        falha(!e.codigo ? 'Ocorreu um erro inesperado no jogo.' + det : e.codigo === 'LIMITE' ? 'O servidor gratuito limitou as consultas. Aguarde cerca de 1 minuto e toque em tentar de novo.' + det : 'Não consegui falar com a base de dados (TheSportsDB). Pode ser limite de consultas ou internet; aguarde um pouco e tente de novo.' + det);
     }
 }
 function falha(msg) {
@@ -213,7 +217,7 @@ function fim() {
 
 cx.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a;
-    if (a === 'menu') { parar(); mostrarTela('telaHub'); }
+    if (a === 'menu') { sairJogo(); mostrarTela('telaHub'); }
     else if (a === 'sair') { if (!S || (S.pts === 0 && S.i <= 1) || confirm('Sair da partida?')) central(); }
     else if (a === 'dif') { ESC[b.dataset.j] = b.dataset.v; b.parentNode.querySelectorAll('.fq-chip').forEach(c => c.classList.toggle('on', c === b)); }
     else if (a === 'ini') b.dataset.l ? iniciar(b.dataset.j, b.dataset.l) : escolherLiga(b.dataset.j);

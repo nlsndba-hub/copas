@@ -5,9 +5,9 @@
 const chave = () => { try { return localStorage.getItem('fqChave') || '123'; } catch (e) { return '123'; } };
 const BASE = () => 'https://www.thesportsdb.com/api/v1/json/' + chave() + '/';
 const LIMITE_PASSADO = () => chave() === '123' ? 5 : 100; // a chave gratuita corta o histórico de clubes em 5 linhas
-const TTL = 7 * 864e5, INTERVALO = 2100;
+const TTL = 30 * 864e5, INTERVALO = 2500;
 const LIGAS = ['Brazilian Serie A', 'English Premier League', 'Spanish La Liga', 'Italian Serie A', 'German Bundesliga', 'French Ligue 1', 'Portuguese Primeira Liga', 'Argentinian Primera Division'];
-let fila = Promise.resolve(), ultimo = 0, bloqueio = 0; const voo = {}, nomes = new Set();
+let fila = Promise.resolve(), ultimo = 0, ger = 0; const voo = {}, nomes = new Set();
 const erro = (c, detalhe) => Object.assign(new Error(c), { codigo: c, detalhe: detalhe || '' });
 const lerC = k => { try { return JSON.parse(localStorage.getItem('fqc:' + k)); } catch (e) { return null; } };
 function limpar() {
@@ -18,21 +18,36 @@ function limpar() {
 }
 function gravar(k, v) { try { localStorage.setItem('fqc:' + k, JSON.stringify({ t: Date.now(), v })); } catch (e) { limpar(); } }
 
+const esperar = async (ms, g) => {                      // espera avisando na tela; sai na hora se o jogo foi cancelado
+    for (let s = Math.ceil(ms / 1000); s > 0; s--) { if (g !== ger) throw erro('CANCELADO'); if (api.aoStatus) api.aoStatus('Servidor ocupado. Tentando de novo em ' + s + 's…'); await new Promise(r => setTimeout(r, 1000)); }
+    if (api.aoStatus) api.aoStatus('');
+};
 function get(path) {
     const c = lerC(path);
     if (c && Date.now() - c.t < TTL) return Promise.resolve(c.v);          // cache: não repete consulta
     if (voo[path]) return voo[path];
-    const tarefa = async () => {
-        if (Date.now() < bloqueio) throw erro('LIMITE');
+    const g = ger;
+    const uma = async () => {
         const espera = ultimo + INTERVALO - Date.now(); if (espera > 0) await new Promise(r => setTimeout(r, espera));
+        if (g !== ger) throw erro('CANCELADO');
         ultimo = Date.now();
-        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
         try {
             const r = await fetch(BASE() + path, { signal: ctl.signal });
-            if (r.status === 429) { bloqueio = Date.now() + 62000; throw erro('LIMITE'); }
+            if (r.status === 429) throw erro('LIMITE', 'resposta 429');
             if (!r.ok) throw erro('HTTP', 'resposta ' + r.status);
             const j = await r.json(); gravar(path, j); return j;
         } catch (e) { throw e.codigo ? e : erro('REDE', (e.name || 'erro') + (e.message ? ': ' + e.message : '')); } finally { clearTimeout(to); }
+    };
+    // O servidor gratuito bloqueia por excesso de consultas (e o navegador mostra isso como "falha de rede"): espera e tenta de novo sozinho.
+    const tarefa = async () => {
+        for (let t = 0; ; t++) {
+            try { return await uma(); } catch (e) {
+                const fatal = e.codigo === 'CANCELADO' || (e.codigo === 'HTTP' && !/ (408|5\d\d)$/.test(e.detalhe));
+                if (fatal || t >= 3) throw e;
+                await esperar(e.codigo === 'LIMITE' ? 35000 : [5000, 15000, 30000][t], g);
+            }
+        }
     };
     const run = fila.then(tarefa); fila = run.catch(() => {});
     return voo[path] = run.catch(e => { if (c) return c.v; throw e; }).finally(() => { delete voo[path]; });
@@ -78,5 +93,5 @@ function casa(chute, nome) {
     const nt = n.split(' '); const ct = c.split(' ');
     return ct.every(x => x.length >= 3 && nt.includes(x)) && (ct.length > 1 || nt[0] === c || nt[nt.length - 1] === c);
 }
-window.FQ_API = { LIGAS, times, elenco, passado, venue, carreira, casa, norm, nomes: () => [...nomes], limite: LIMITE_PASSADO };
+const api = window.FQ_API = { cancelar: () => { ger++; }, aoStatus: null, LIGAS, times, elenco, passado, venue, carreira, casa, norm, nomes: () => [...nomes], limite: LIMITE_PASSADO };
 })();
