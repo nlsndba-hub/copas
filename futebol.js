@@ -41,8 +41,9 @@ function central() {
         Object.keys(JOGOS).map(k => { const g = JOGOS[k], m = P.melhor(k);
             return `<div class="fq-card"><div class="fq-card-topo"><div class="fq-ilu">${g.ico}<span>⚽</span></div><div><strong>${g.nome}</strong><small>${g.desc}</small></div></div>
                 <div class="fq-meta"><span>Dificuldade ${'●'.repeat(g.dif)}${'○'.repeat(3 - g.dif)}</span><span>${m ? 'Melhor: ' + m : 'Sem pontuação'}</span></div>${extra[k]}
-                <button type="button" class="fq-btn" data-a="ini" data-j="${k}">Jogar</button></div>`; }).join('') + '</div>';
+                <button type="button" class="fq-btn" data-a="ini" data-j="${k}">Jogar</button></div>`; }).join('') + (window.FB_U && window.FB_U.cards ? window.FB_U.cards() : '') + '</div>';
 }
+window.FQ_CENTRAL = central;
 
 // ---------- escolha da liga (aparece ao iniciar qualquer jogo) ----------
 function escolherLiga(jogo) {

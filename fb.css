@@ -1,0 +1,20 @@
+/* FUTEBOL QUIZ (football-data.org) + Montar meu time — reaproveita as classes fq-* de futebol.css */
+.fb-in,.fb-filtro input,.fb-filtro select{min-height:44px;padding:0 10px;border-radius:12px;border:1.5px solid rgba(200,166,75,.8);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:15px;box-sizing:border-box;width:100%}
+.fb-filtro{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fb-filtro select{grid-column:1/-1}.fb-filtro option{color:#000}
+.fb-vs{display:flex;align-items:center;justify-content:center;gap:14px}.fb-vs img{height:72px;width:72px;object-fit:contain}.fb-vs span{font-size:26px;font-weight:800;color:#ffd54f}
+.fb-cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.fb-col{display:flex;flex-direction:column;gap:3px;align-items:center;font-size:13px;background:rgba(255,255,255,.06);border-radius:12px;padding:8px}
+.fb-col img{height:36px;width:36px;object-fit:contain}.fb-col strong{color:#ffd54f;font-size:16px}
+.fq-op small{opacity:.8;font-size:12px}
+.fb-info{background:rgba(0,0,0,.4);border:1px solid rgba(200,166,75,.5);border-radius:12px;padding:8px;font-size:14px}
+.fb-campo{display:flex;flex-direction:column;gap:6px;padding:12px 4px;border-radius:16px;border:2px solid #fff3;background:repeating-linear-gradient(#2e7d32 0 44px,#277029 44px 88px)}
+.fb-linha{display:flex;justify-content:space-around;gap:2px}
+.fb-slot{flex:1;min-width:0;max-width:78px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border:0;background:transparent;color:#fff;font:inherit;cursor:pointer}
+.fb-slot span{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000}.fb-slot small{font-size:10px;opacity:.85}
+.ov{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:#ffd54f;color:#1a1200;font-weight:800;font-size:15px;flex:none}
+.fb-lista{display:flex;flex-direction:column;gap:6px;text-align:left}
+.fb-jl{display:flex;gap:10px;align-items:center;width:100%;padding:8px;border-radius:12px;border:1px solid rgba(200,166,75,.5);background:rgba(255,255,255,.06);color:#fff;font:inherit;text-align:left;box-sizing:border-box}
+button.fb-jl{cursor:pointer;min-height:56px}.fb-jl div{display:flex;flex-direction:column;min-width:0}.fb-jl small{opacity:.85;font-size:12px}.fb-fora{margin-left:auto;font-size:11px;color:#ff9b9b;font-style:normal}
+.fb-jogos{display:flex;flex-direction:column;gap:4px}.fb-jg{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:13px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.06)}
+.fb-jg span:first-child{text-align:right}.fb-jg span:last-child{text-align:left}.fb-jg b{color:#ffd54f}.fb-jg.eu{background:rgba(255,213,79,.2)}
+.fb-tabw{overflow-x:auto}.fb-tab{width:100%;border-collapse:collapse;font-size:13px}.fb-tab th,.fb-tab td{padding:5px 4px;text-align:center;border-bottom:1px solid #fff2}
+.fb-tab .t{text-align:left;white-space:nowrap}.fb-tab td.t img{height:18px;width:18px;object-fit:contain;vertical-align:middle;margin-right:6px}.fb-tab tr.eu{background:rgba(255,213,79,.22);font-weight:700}
