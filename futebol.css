@@ -1,0 +1,44 @@
+/* FUTEBOL QUIZ — usa o mesmo visual do menu (verde de mesa, borda dourada, texto branco). */
+#telaFutebol{align-items:flex-start}
+.fq-caixa{width:min(560px,100%);margin:0 auto;color:#fff;text-align:center;display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
+.fq-caixa h1,.fq-caixa h2,.fq-caixa p{margin:0}
+.fq-cards{display:grid;gap:12px}
+.fq-card{display:grid;grid-template-columns:76px 1fr;gap:12px;text-align:left;padding:12px;border:2px solid #c8a64b;border-radius:14px;background:linear-gradient(135deg,#2e7d32,#174a1b);animation:fqEntra .35s ease both}
+.fq-card:nth-child(2){animation-delay:.08s}.fq-card:nth-child(3){animation-delay:.16s}
+@keyframes fqEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fq-ilu{display:grid;place-items:center;font-size:42px;border-radius:12px;background:radial-gradient(#3fa34d,#0f3a14);position:relative;min-height:76px}
+.fq-ilu span{position:absolute;right:4px;bottom:2px;font-size:20px}
+.fq-info{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fq-info small{opacity:.85}
+.fq-dif{color:#ffd54f;font-size:13px;letter-spacing:2px}
+.fq-melhor{font-size:13px;color:#ffd54f}
+.fq-chips{display:flex;gap:6px;flex-wrap:wrap}
+.fq-chip{padding:5px 10px;border-radius:999px;border:1.5px solid #c8a64b;background:transparent;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.fq-chip.on{background:#ffd54f;color:#1a1200;font-weight:700}
+.fq-btn{padding:11px 14px;border-radius:10px;border:2px solid #c8a64b;background:#e7c45c;color:#1a1200;font:inherit;font-weight:700;cursor:pointer}
+.fq-btn.sec{background:transparent;color:#fff}
+.fq-topo{display:flex;justify-content:space-between;font-size:14px;opacity:.95}
+.fq-pistas,.fq-trilha{display:flex;flex-direction:column;gap:6px;text-align:left}
+.fq-pista{background:rgba(0,0,0,.35);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;animation:fqEntra .3s both}
+.fq-pista img{height:26px;width:26px;object-fit:contain}
+.fq-trilha{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
+.fq-clube{display:flex;flex-direction:column;align-items:center;width:78px;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 2px;font-size:11px}
+.fq-clube img{height:44px;width:44px;object-fit:contain}
+.fq-clube em{opacity:.8;font-style:normal;font-size:10px}
+.fq-seta{color:#ffd54f}
+.fq-caixa input{width:100%;box-sizing:border-box;font-size:17px;padding:11px;border-radius:10px;border:2px solid #ffd54f}
+.fq-linha{display:flex;gap:8px}.fq-linha .fq-btn{flex:1}
+.fq-ok{color:#8cff9a}.fq-erro{color:#ff9b9b}
+.fq-foto-box{border-radius:12px;overflow:hidden;border:2px solid #c8a64b;background:#0f3a14}
+.fq-foto-box img{width:100%;max-height:34vh;object-fit:cover;display:block}
+.fq-alt{display:none;padding:22px 10px;font-size:16px;line-height:1.6}
+.fq-foto-box.semfoto img{display:none}.fq-foto-box.semfoto .fq-alt{display:block}
+.fq-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fq-op{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:2px solid #c8a64b;border-radius:10px;background:rgba(0,0,0,.3);color:#fff;font:inherit;font-size:14px;cursor:pointer;min-height:84px;justify-content:center}
+.fq-op img{height:38px;width:38px;object-fit:contain}
+.fq-op.certa{background:#2e7d32;border-color:#8cff9a}.fq-op.errada{background:#8e2323;border-color:#ff9b9b}
+.fq-rev{background:rgba(0,0,0,.4);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.fq-rev img.fq-rosto{height:110px;border-radius:10px;object-fit:cover}
+.fq-carga{padding:40px 0;animation:fqPulsa 1s infinite alternate}
+@keyframes fqPulsa{to{opacity:.45}}
+#telaFutebol.com-teclado .fq-topo{display:none}
