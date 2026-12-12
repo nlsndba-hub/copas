@@ -5,7 +5,7 @@
 const chave = () => { try { return localStorage.getItem('fqChave') || '123'; } catch (e) { return '123'; } };
 const BASE = () => 'https://www.thesportsdb.com/api/v1/json/' + chave() + '/';
 const LIMITE_PASSADO = () => chave() === '123' ? 5 : 100; // a chave gratuita corta o histórico de clubes em 5 linhas
-const TTL = 7 * 864e5, INTERVALO = 2300;
+const TTL = 7 * 864e5, INTERVALO = 2100;
 const LIGAS = ['Brazilian Serie A', 'English Premier League', 'Spanish La Liga', 'Italian Serie A', 'German Bundesliga', 'French Ligue 1', 'Portuguese Primeira Liga', 'Argentinian Primera Division'];
 let fila = Promise.resolve(), ultimo = 0, bloqueio = 0; const voo = {}, nomes = new Set();
 const erro = c => Object.assign(new Error(c), { codigo: c });
@@ -41,11 +41,12 @@ const q = s => encodeURIComponent(String(s).replace(/ /g, '_'));
 const img = (u, t) => u && /thesportsdb\.com/.test(u) ? u + (t ? '/' + t : '') : '';
 
 // ---- normalização ----
+const PT = window.FQ_PT || { pos: x => x || '', pais: x => x || '' };
 const time = t => ({ id: t.idTeam, nome: t.strTeam, badge: img(t.strBadge, 'small'), estadio: t.strStadium || '', idVenue: t.idVenue && t.idVenue !== '0' ? t.idVenue : '',
-    cidade: t.strLocation || '', pais: t.strCountry || '', liga: t.strLeague || '' });
-const jogador = j => ({ id: j.idPlayer, nome: j.strPlayer, foto: img(j.strCutout || j.strThumb, 'small'), nac: j.strNationality || '', pos: j.strPosition || '',
+    cidade: t.strLocation || '', pais: PT.pais(t.strCountry), liga: t.strLeague || '' });
+const jogador = j => ({ id: j.idPlayer, nome: j.strPlayer, foto: img(j.strCutout || j.strThumb, 'small'), nac: PT.pais(j.strNationality), pos: PT.pos(j.strPosition),
     nasc: (j.dateBorn || '').slice(0, 4), atual: j.strTeam || '', idTime: j.idTeam });
-const estadio = v => ({ id: v.idVenue, nome: v.strVenue, cidade: v.strLocation || '', pais: v.strCountry || '', capacidade: +v.intCapacity || 0, ano: v.intFormedYear || '', foto: img(v.strThumb, 'medium') });
+const estadio = v => ({ id: v.idVenue, nome: v.strVenue, cidade: v.strLocation || '', pais: PT.pais(v.strCountry), capacidade: +v.intCapacity || 0, ano: v.intFormedYear || '', foto: img(v.strThumb, 'medium') });
 
 async function times(liga) {
     const j = await get('search_all_teams.php?l=' + q(liga));

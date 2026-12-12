@@ -1,44 +1,65 @@
-/* FUTEBOL QUIZ — usa o mesmo visual do menu (verde de mesa, borda dourada, texto branco). */
-#telaFutebol{align-items:flex-start}
-.fq-caixa{width:min(560px,100%);margin:0 auto;color:#fff;text-align:center;display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
+/* FUTEBOL QUIZ — visual pensado para celular: barra fixa no topo, foto grande, alvos de toque de 48px. */
+#telaFutebol{align-items:flex-start;padding-left:0;padding-right:0}
+.fq-caixa{width:min(560px,100%);margin:0 auto;color:#fff;display:flex;flex-direction:column;gap:12px;padding:0 14px 28px;box-sizing:border-box;text-align:center}
 .fq-caixa h1,.fq-caixa h2,.fq-caixa p{margin:0}
-.fq-cards{display:grid;gap:12px}
-.fq-card{display:grid;grid-template-columns:76px 1fr;gap:12px;text-align:left;padding:12px;border:2px solid #c8a64b;border-radius:14px;background:linear-gradient(135deg,#2e7d32,#174a1b);animation:fqEntra .35s ease both}
+.fq-btn{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid #c8a64b;background:linear-gradient(#f0d070,#d9b24a);color:#1a1200;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #8a6d1c;transition:transform .08s,box-shadow .08s}
+.fq-btn:active{transform:translateY(3px);box-shadow:none}
+.fq-btn.sec{background:rgba(255,255,255,.06);color:#fff;box-shadow:none}
+.fq-btn:disabled{opacity:.45}
+/* central */
+.fq-cards{display:grid;gap:14px}
+.fq-card{display:flex;flex-direction:column;gap:10px;text-align:left;padding:14px;border:1.5px solid rgba(200,166,75,.7);border-radius:18px;background:linear-gradient(160deg,rgba(46,125,50,.55),rgba(10,40,14,.85));box-shadow:0 8px 22px rgba(0,0,0,.35);animation:fqEntra .35s ease both}
 .fq-card:nth-child(2){animation-delay:.08s}.fq-card:nth-child(3){animation-delay:.16s}
 @keyframes fqEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.fq-ilu{display:grid;place-items:center;font-size:42px;border-radius:12px;background:radial-gradient(#3fa34d,#0f3a14);position:relative;min-height:76px}
-.fq-ilu span{position:absolute;right:4px;bottom:2px;font-size:20px}
-.fq-info{display:flex;flex-direction:column;gap:5px;min-width:0}
-.fq-info small{opacity:.85}
-.fq-dif{color:#ffd54f;font-size:13px;letter-spacing:2px}
-.fq-melhor{font-size:13px;color:#ffd54f}
+.fq-card-topo{display:flex;gap:12px;align-items:center}
+.fq-ilu{flex:none;width:64px;height:64px;display:grid;place-items:center;font-size:34px;border-radius:16px;background:radial-gradient(#4cb85a,#0f3a14);position:relative}
+.fq-ilu span{position:absolute;right:-2px;bottom:-4px;font-size:18px}
+.fq-card strong{font-size:18px}.fq-card small{opacity:.85;display:block;margin-top:2px}
+.fq-meta{display:flex;justify-content:space-between;font-size:13px;color:#ffd54f}
 .fq-chips{display:flex;gap:6px;flex-wrap:wrap}
-.fq-chip{padding:5px 10px;border-radius:999px;border:1.5px solid #c8a64b;background:transparent;color:#fff;font:inherit;font-size:13px;cursor:pointer}
-.fq-chip.on{background:#ffd54f;color:#1a1200;font-weight:700}
-.fq-btn{padding:11px 14px;border-radius:10px;border:2px solid #c8a64b;background:#e7c45c;color:#1a1200;font:inherit;font-weight:700;cursor:pointer}
-.fq-btn.sec{background:transparent;color:#fff}
-.fq-topo{display:flex;justify-content:space-between;font-size:14px;opacity:.95}
-.fq-pistas,.fq-trilha{display:flex;flex-direction:column;gap:6px;text-align:left}
-.fq-pista{background:rgba(0,0,0,.35);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;animation:fqEntra .3s both}
-.fq-pista img{height:26px;width:26px;object-fit:contain}
-.fq-trilha{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
-.fq-clube{display:flex;flex-direction:column;align-items:center;width:78px;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 2px;font-size:11px}
-.fq-clube img{height:44px;width:44px;object-fit:contain}
-.fq-clube em{opacity:.8;font-style:normal;font-size:10px}
+.fq-chip{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(200,166,75,.8);background:transparent;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.fq-chip.on{background:#ffd54f;color:#1a1200;font-weight:800}
+/* barra do jogo */
+.fq-bar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;background:linear-gradient(#0b1f0e 75%,transparent)}
+.fq-sair{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.fq-prog{display:flex;gap:4px}.fq-prog i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
+.fq-prog i.ok{background:#8cff9a}.fq-prog i.no{background:#ff9b9b}.fq-prog i.at{background:#ffd54f}
+.fq-pts{font-size:14px;white-space:nowrap}.fq-pts b{font-size:18px;color:#ffd54f}
+/* foto grande */
+.fq-hero{position:relative;border-radius:20px;overflow:hidden;border:2px solid rgba(200,166,75,.8);background:radial-gradient(circle at 50% 30%,#2f8a3b,#0a2a0f);height:min(40vh,330px);display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.fq-hero.menor{height:min(24vh,200px)}
+.fq-hero img.fq-foto{width:100%;height:100%;object-fit:contain;object-position:center bottom;transition:filter .7s ease,transform .7s ease;transform:scale(1.12)}
+.fq-hero.aberta img.fq-foto{transform:scale(1)}
+.fq-hero.est img.fq-foto{object-fit:cover;transform:none}
+.fq-hero .fq-ph{display:none;font-size:90px;opacity:.55}
+.fq-hero.sem .fq-ph{display:block}.fq-hero.sem img.fq-foto{display:none}
+.fq-hero .fq-alt{display:none;padding:18px;font-size:16px;line-height:1.7}
+.fq-hero.sem .fq-alt{display:block}.fq-hero.sem .fq-ph{display:none}
+.fq-selo{position:absolute;left:10px;bottom:10px;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.65);font-size:14px}
+.fq-selo b{color:#ffd54f}
+.fq-tempo{position:absolute;right:10px;top:10px;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.65);font-weight:800}
+/* pistas */
+.fq-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.fq-pista{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px;animation:fqEntra .3s both;min-width:0}
+.fq-pista.larga{grid-column:1/-1}
+.fq-pista small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.65}
+.fq-pista span{display:flex;gap:6px;align-items:center;font-weight:700;font-size:15px}
+.fq-pista img{height:22px;width:22px;object-fit:contain}
+.fq-trilha{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
+.fq-clube{display:flex;flex-direction:column;align-items:center;width:76px;background:rgba(255,255,255,.07);border-radius:12px;padding:6px 2px;font-size:11px}
+.fq-clube img{height:42px;width:42px;object-fit:contain}.fq-clube em{opacity:.75;font-style:normal;font-size:10px}
 .fq-seta{color:#ffd54f}
-.fq-caixa input{width:100%;box-sizing:border-box;font-size:17px;padding:11px;border-radius:10px;border:2px solid #ffd54f}
-.fq-linha{display:flex;gap:8px}.fq-linha .fq-btn{flex:1}
+/* resposta */
+.fq-acoes{display:flex;flex-direction:column;gap:10px}
+.fq-caixa input{width:100%;box-sizing:border-box;min-height:52px;font-size:17px;padding:0 14px;border-radius:12px;border:2px solid #ffd54f;background:#fff;color:#111}
+.fq-linha{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
 .fq-ok{color:#8cff9a}.fq-erro{color:#ff9b9b}
-.fq-foto-box{border-radius:12px;overflow:hidden;border:2px solid #c8a64b;background:#0f3a14}
-.fq-foto-box img{width:100%;max-height:34vh;object-fit:cover;display:block}
-.fq-alt{display:none;padding:22px 10px;font-size:16px;line-height:1.6}
-.fq-foto-box.semfoto img{display:none}.fq-foto-box.semfoto .fq-alt{display:block}
-.fq-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.fq-op{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:2px solid #c8a64b;border-radius:10px;background:rgba(0,0,0,.3);color:#fff;font:inherit;font-size:14px;cursor:pointer;min-height:84px;justify-content:center}
-.fq-op img{height:38px;width:38px;object-fit:contain}
+.fq-ops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fq-op{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:8px;border:2px solid rgba(200,166,75,.8);border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.fq-op img{height:40px;width:40px;object-fit:contain}
 .fq-op.certa{background:#2e7d32;border-color:#8cff9a}.fq-op.errada{background:#8e2323;border-color:#ff9b9b}
-.fq-rev{background:rgba(0,0,0,.4);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:center}
-.fq-rev img.fq-rosto{height:110px;border-radius:10px;object-fit:cover}
-.fq-carga{padding:40px 0;animation:fqPulsa 1s infinite alternate}
+.fq-rev{background:rgba(0,0,0,.4);border:1px solid rgba(200,166,75,.5);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:center;animation:fqEntra .35s both}
+.fq-rev h2{font-size:22px}.fq-rev small{opacity:.85;line-height:1.5}
+.fq-carga{padding:60px 0;animation:fqPulsa 1s infinite alternate}
 @keyframes fqPulsa{to{opacity:.45}}
-#telaFutebol.com-teclado .fq-topo{display:none}
+#telaFutebol.com-teclado .fq-hero{height:18vh}
