@@ -8,8 +8,10 @@ const COMPS = [['PL', 'Premier League', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 1], ['PD
 const lerC = k => { try { return JSON.parse(localStorage.getItem('fbc:' + k)); } catch (e) { return null; } };
 const token = () => { try { return (localStorage.getItem('fbToken') || '').trim(); } catch (e) { return ''; } };
 const setToken = t => { try { localStorage.setItem('fbToken', String(t).trim()); } catch (e) {} };
-const proxy = () => !!(window.FB_CONFIG && FB_CONFIG.base);
-const base = () => proxy() ? FB_CONFIG.base : 'https://api.football-data.org/v4/';
+// Modo padrão: proxy no Supabase (função "football"), token escondido no servidor. Defina window.FB_USAR_PROXY = false para voltar ao modo "colar token".
+const cfgBase = () => (window.FB_CONFIG && FB_CONFIG.base) || (window.MIQ_SUPABASE && window.FB_USAR_PROXY !== false ? window.MIQ_SUPABASE.url + '/functions/v1/football/' : '');
+const proxy = () => !!cfgBase();
+const base = () => proxy() ? cfgBase() : 'https://api.football-data.org/v4/';
 const erro = (c, d) => Object.assign(new Error(c), { codigo: c, detalhe: d || '' });
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 let fila = Promise.resolve(), ultimo = 0, ger = 0; const voo = {};
@@ -33,8 +35,9 @@ function get(path, tx, ttl, so) {
             const esp = ultimo + 6300 - Date.now(); if (esp > 0) await dormir(esp);
             if (g !== ger) throw erro('CANCELADO');
             ultimo = Date.now();
-            let r; try { r = await fetch(base() + path, { headers: proxy() ? {} : { 'X-Auth-Token': token() } }); } catch (e) { throw erro('REDE', e.message); }
+            let r; try { r = await fetch(base() + path, { headers: proxy() ? (window.MIQ_SUPABASE ? { apikey: MIQ_SUPABASE.anonKey } : {}) : { 'X-Auth-Token': token() } }); } catch (e) { throw erro('REDE', e.message); }
             if (r.status === 429) { if (t >= 2) throw erro('LIMITE'); await espera(60, g); continue; }
+            if (r.status === 404 && proxy() && !r.headers.get('x-fb-proxy')) throw erro('REDE', 'função "football" não encontrada no Supabase');
             if (r.status === 403 || r.status === 404) { gravar(path, { t: Date.now(), nd: 1 }); throw erro('SEM_ACESSO', r.status); }
             if (r.status === 400 || r.status === 401) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} if (/token/i.test(m) || r.status === 401) throw erro('TOKEN', m); gravar(path, { t: Date.now(), nd: 1 }); throw erro('SEM_ACESSO', m); }
             if (!r.ok) throw erro('HTTP', r.status);
