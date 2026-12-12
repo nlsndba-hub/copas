@@ -8,7 +8,7 @@ const LIMITE_PASSADO = () => chave() === '123' ? 5 : 100; // a chave gratuita co
 const TTL = 7 * 864e5, INTERVALO = 2100;
 const LIGAS = ['Brazilian Serie A', 'English Premier League', 'Spanish La Liga', 'Italian Serie A', 'German Bundesliga', 'French Ligue 1', 'Portuguese Primeira Liga', 'Argentinian Primera Division'];
 let fila = Promise.resolve(), ultimo = 0, bloqueio = 0; const voo = {}, nomes = new Set();
-const erro = c => Object.assign(new Error(c), { codigo: c });
+const erro = (c, detalhe) => Object.assign(new Error(c), { codigo: c, detalhe: detalhe || '' });
 const lerC = k => { try { return JSON.parse(localStorage.getItem('fqc:' + k)); } catch (e) { return null; } };
 function limpar() {
     try {
@@ -30,9 +30,9 @@ function get(path) {
         try {
             const r = await fetch(BASE() + path, { signal: ctl.signal });
             if (r.status === 429) { bloqueio = Date.now() + 62000; throw erro('LIMITE'); }
-            if (!r.ok) throw erro('HTTP');
+            if (!r.ok) throw erro('HTTP', 'resposta ' + r.status);
             const j = await r.json(); gravar(path, j); return j;
-        } catch (e) { throw e.codigo ? e : erro('REDE'); } finally { clearTimeout(to); }
+        } catch (e) { throw e.codigo ? e : erro('REDE', (e.name || 'erro') + (e.message ? ': ' + e.message : '')); } finally { clearTimeout(to); }
     };
     const run = fila.then(tarefa); fila = run.catch(() => {});
     return voo[path] = run.catch(e => { if (c) return c.v; throw e; }).finally(() => { delete voo[path]; });

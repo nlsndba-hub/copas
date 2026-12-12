@@ -17,6 +17,9 @@ const JOGOS = {
     estadio: { nome: 'De quem é esse estádio?', ico: '🏟️', desc: 'Veja o estádio e escolha o clube mandante.', dif: 2, N: 8 },
     carreira: { nome: 'Caminho da carreira', ico: '🛡️', desc: 'Escudos em ordem cronológica: qual jogador passou por todos?', dif: 3, N: 5 }
 };
+const LIGAS_UI = [['Brazilian Serie A', 'Brasileirão Série A', '🇧🇷'], ['English Premier League', 'Premier League', '🏴󠁧󠁢󠁥󠁮󠁧󠁿'], ['Spanish La Liga', 'La Liga', '🇪🇸'], ['Italian Serie A', 'Série A da Itália', '🇮🇹'],
+    ['German Bundesliga', 'Bundesliga', '🇩🇪'], ['French Ligue 1', 'Ligue 1', '🇫🇷'], ['Portuguese Primeira Liga', 'Liga Portugal', '🇵🇹'], ['Argentinian Primera Division', 'Liga Argentina', '🇦🇷']];
+const ligaNome = k => k === 'mundo' ? 'Mundo (todas as ligas)' : (LIGAS_UI.find(l => l[0] === k) || [0, k])[1];
 const ESC = { quem: 'medio', carreira: 'medio', estadio: 'off' };
 const BASE = { facil: 60, medio: 100, dificil: 150 }, INICIAIS = { facil: 3, medio: 2, dificil: 1 }, BLUR = { facil: 9, medio: 15, dificil: 22 };
 
@@ -40,11 +43,20 @@ function central() {
                 <button type="button" class="fq-btn" data-a="ini" data-j="${k}">Jogar</button></div>`; }).join('') + '</div>';
 }
 
+// ---------- escolha da liga (aparece ao iniciar qualquer jogo) ----------
+function escolherLiga(jogo) {
+    let ult = 'mundo'; try { ult = localStorage.getItem('fqLiga') || 'mundo'; } catch (e) {}
+    const op = (k, nome, ic) => `<button type="button" class="fq-liga${k === ult ? ' on' : ''}" data-a="liga" data-j="${jogo}" data-l="${esc(k)}"><span>${ic}</span>${esc(nome)}</button>`;
+    cx.innerHTML = `<div class="fq-bar"><button type="button" class="fq-sair" data-a="central">← Voltar</button><h1 style="font-size:20px">${JOGOS[jogo].nome}</h1><span></span></div>
+        <h2>Qual liga?</h2><p style="opacity:.85">Os jogadores, clubes e estádios virão só dela.</p>
+        <div class="fq-ligas">${op('mundo', 'Mundo (todas as ligas)', '🌍')}${LIGAS_UI.map(l => op(l[0], l[1], l[2])).join('')}</div>`;
+}
+
 // ---------- sorteios ----------
 async function sortearJogador(exige, jogo, dif) {
     const jaVi = vistos(jogo);
     for (let t = 0; t < 6; t++) {
-        const times = await A.times(pick(A.LIGAS)); if (!times.length) continue;
+        const times = await A.times(pick(S.ligas)); if (!times.length) continue;
         const time = pick(times), elenco = (await A.elenco(time.id)).filter(j => j.nac && j.pos && !jaVi.includes(j.id));
         for (const j of shuf(elenco).slice(0, 3)) {
             if (!exige) { const d = { vid: j.id, j, time, seq: null, linhas: null }; aquece([j.foto, time.badge]); return d; }  // "Quem sou eu": não espera o histórico
@@ -60,10 +72,11 @@ async function sortearJogador(exige, jogo, dif) {
 async function sortearEstadio() {
     const jaVi = vistos('estadio');
     for (let t = 0; t < 6; t++) {
-        const ts = await A.times(pick(A.LIGAS)), cand = ts.filter(x => x.idVenue && x.estadio && !jaVi.includes(x.idVenue)); if (!cand.length) continue;
+        const ts = await A.times(pick(S.ligas)), cand = ts.filter(x => x.idVenue && x.estadio && !jaVi.includes(x.idVenue)); if (!cand.length) continue;
         const c = pick(cand), v = await A.venue(c.idVenue); if (!v || !v.nome) continue;
-        const outros = (await A.times(pick(A.LIGAS))).concat(ts), usados = new Set([c.nome]), dis = [];
-        shuf(outros).forEach(x => { if (dis.length < 3 && x.idVenue !== c.idVenue && !usados.has(x.nome)) { usados.add(x.nome); dis.push(x); } });
+        const usados = new Set([c.nome]), dis = [];
+        const junta = l => shuf(l).forEach(x => { if (dis.length < 3 && x.idVenue !== c.idVenue && !usados.has(x.nome)) { usados.add(x.nome); dis.push(x); } });
+        junta(ts); if (dis.length < 3) junta(await A.times(pick(A.LIGAS)));   // alternativas da mesma liga; se faltar, de outra
         if (dis.length < 3) continue;
         const mand = ts.filter(x => x.idVenue === c.idVenue);
         aquece([v.foto].concat([c].concat(dis).map(x => x.badge)));
@@ -74,7 +87,8 @@ async function sortearEstadio() {
 const sortear = () => S.jogo === 'estadio' ? sortearEstadio() : sortearJogador(S.jogo === 'carreira', S.jogo, S.dif);
 
 // ---------- fluxo ----------
-function iniciar(jogo) { S = { jogo, dif: ESC[jogo], N: JOGOS[jogo].N, i: 0, pts: 0, ac: 0, er: 0, seq: 0, t0: Date.now(), res: [], pre: null }; proximo(); }
+function iniciar(jogo, liga) { try { localStorage.setItem('fqLiga', liga); } catch (e) {}
+    S = { jogo, liga, ligas: liga === 'mundo' ? A.LIGAS : [liga], dif: ESC[jogo], N: JOGOS[jogo].N, i: 0, pts: 0, ac: 0, er: 0, seq: 0, t0: Date.now(), res: [], pre: null }; proximo(); }
 async function proximo() {
     parar();
     if (S.i >= S.N) return fim();
@@ -91,7 +105,7 @@ async function proximo() {
         if (S.i < S.N) { const p = sortear(); p.catch(() => {}); S.pre = p; }        // já busca o próximo enquanto você joga
     } catch (e) {
         if (S !== me) return;
-        falha(e.codigo === 'LIMITE' ? 'Muitas consultas ao servidor gratuito. Aguarde cerca de 1 minuto e tente de novo.' : 'Não consegui falar com a base de dados. Confira a internet e tente de novo.');
+        falha(e.codigo === 'LIMITE' ? 'Muitas consultas ao servidor. Aguarde cerca de 1 minuto e tente de novo.' : 'Não consegui falar com a base de dados. Confira a internet e tente de novo.<br><small style="opacity:.6">Detalhe técnico: ' + esc((e.codigo || 'erro') + ' ' + (e.detalhe || e.message || '')) + '</small>');
     }
 }
 function falha(msg) {
@@ -191,10 +205,10 @@ function fim() {
     parar();
     const seg = Math.round((Date.now() - S.t0) / 1000);
     const rec = P.registrar(S.jogo, { pontos: S.pts, acertos: S.ac, erros: S.er, seg, dif: S.dif });
-    cx.innerHTML = `<div class="fq-bar"><button type="button" class="fq-sair" data-a="central">← Central</button><span></span><span></span></div><h1>${rec && S.pts ? '🏆 Novo recorde!' : '🏁 Fim de jogo'}</h1><h2>${JOGOS[S.jogo].nome}</h2>
+    cx.innerHTML = `<div class="fq-bar"><button type="button" class="fq-sair" data-a="central">← Central</button><span></span><span></span></div><h1>${rec && S.pts ? '🏆 Novo recorde!' : '🏁 Fim de jogo'}</h1><h2>${JOGOS[S.jogo].nome}</h2><p style="opacity:.8">${esc(ligaNome(S.liga))}</p>
         <div class="fq-rev"><strong style="font-size:34px">${S.pts} pontos</strong><span>Acertos: ${S.ac} · Erros: ${S.er}</span>
         <span>Tempo: ${Math.floor(seg / 60)}min ${seg % 60}s</span><span>Melhor pontuação: ${P.melhor(S.jogo)}</span></div>
-        <button type="button" class="fq-btn" data-a="ini" data-j="${S.jogo}">Jogar novamente</button><button type="button" class="fq-btn sec" data-a="central">Voltar ao Futebol Quiz</button>`;
+        <button type="button" class="fq-btn" data-a="ini" data-j="${S.jogo}" data-l="${esc(S.liga)}">Jogar novamente</button><button type="button" class="fq-btn sec" data-a="central">Voltar ao Futebol Quiz</button>`;
 }
 
 cx.addEventListener('click', e => {
@@ -202,7 +216,8 @@ cx.addEventListener('click', e => {
     if (a === 'menu') { parar(); mostrarTela('telaHub'); }
     else if (a === 'sair') { if (!S || (S.pts === 0 && S.i <= 1) || confirm('Sair da partida?')) central(); }
     else if (a === 'dif') { ESC[b.dataset.j] = b.dataset.v; b.parentNode.querySelectorAll('.fq-chip').forEach(c => c.classList.toggle('on', c === b)); }
-    else if (a === 'ini') iniciar(b.dataset.j);
+    else if (a === 'ini') b.dataset.l ? iniciar(b.dataset.j, b.dataset.l) : escolherLiga(b.dataset.j);
+    else if (a === 'liga') iniciar(b.dataset.j, b.dataset.l);
     else if (a === 'rep') proximo();
     else if (a === 'prox') proximo();
     else if (a === 'fim') fim();

@@ -63,3 +63,9 @@
 .fq-carga{padding:60px 0;animation:fqPulsa 1s infinite alternate}
 @keyframes fqPulsa{to{opacity:.45}}
 #telaFutebol.com-teclado .fq-hero{height:18vh}
+/* escolha de liga */
+.fq-ligas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fq-liga{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 12px;border:2px solid rgba(200,166,75,.8);border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.fq-liga span{font-size:24px}
+.fq-liga.on{background:rgba(255,213,79,.2);border-color:#ffd54f}
+.fq-liga:first-child{grid-column:1/-1;justify-content:center}
