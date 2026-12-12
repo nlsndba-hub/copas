@@ -82,7 +82,7 @@ const NOMES = { calango: 'Calango', aranha: 'Aranha', besouro: 'Besouro', barata
 const ZON = { c: ['bemtevi', 'sabia', 'canario', 'pombo', 'pombo', 'morcego', 'morcego', 'beijaflor', 'libelula', 'marimbondo'] };
 // ---- especiais (rar: 1 raro, 2 ultra raro, 3 lendário, 4 pomo, 5 chefe)
 const META = 10, RV_T = 4;
-const RAR = [['Comuns', '#cfd8dc'], ['Raros', '#4fc3f7'], ['Ultra raros', '#e040fb'], ['Lendários', '#ff9100'], ['Pomo de Ouro', '#ffd600'], ['Chefes', '#ff5252']];
+const RAR = [['Comuns', '#cfd8dc'], ['Incomuns', '#81c784'], ['Raros', '#4fc3f7'], ['Super raros', '#7c4dff'], ['Ultra raros', '#e040fb'], ['Lendários', '#ff9100']];
 // [chave, nome, rar, comprimento, raio, vMin, vMax, valor, vida, cor, barriga, asa, bico, enfeite]
 [['tucano', 'Tucano', 1, 32, 10, 70, 95, 250, 2, '#1b1b1f', '#fff8e1', '#111111', '#ff9800', 'bicao'], ['arara', 'Arara-azul', 1, 36, 10, 75, 100, 300, 2, '#1565c0', '#ffca28', '#0d47a1', '#263238', 'cauda'], ['coruja', 'Coruja', 1, 30, 12, 55, 80, 280, 3, '#8d6e63', '#d7ccc8', '#5d4037', '#ffb300', 'coruja'],
  ['flamingo', 'Flamingo', 2, 36, 10, 80, 110, 800, 4, '#f06292', '#f8bbd0', '#d81b60', '#212121', 'pernas'], ['pavao', 'Pavão', 2, 38, 11, 65, 90, 900, 5, '#00897b', '#1e88e5', '#00695c', '#cfd8dc', 'leque'], ['albino', 'Corvo Albino', 2, 32, 10, 110, 140, 1000, 4, '#f5f5f5', '#e0e0e0', '#bdbdbd', '#ef9a9a', 'crista'],
@@ -90,7 +90,32 @@ const RAR = [['Comuns', '#cfd8dc'], ['Raros', '#4fc3f7'], ['Ultra raros', '#e040
  ['pomo', 'Pomo de Ouro', 4, 20, 9, 150, 200, 1500, 1, '#ffc107', '#fff59d', '#fffde7', '#795548', '']]
     .forEach(([k, n, rar, len, r, v0, v1, val, hp, c1, c2, asa, bico, enf]) => { T[k] = { z: 'c', rar, len, r, v: [v0, v1], val, hp, cor: [c1, c2], asa, bico, enf }; NOMES[k] = n; });
 Object.assign(NOMES, { pombo: 'Pombo', morcego: 'Morcego' });
-const especiais = rar => Object.keys(T).filter(k => T[k].rar === rar);
+const HP0 = { bemtevi: 1, sabia: 1, canario: 1, beijaflor: 1, libelula: 1, pombo: 2, morcego: 2, marimbondo: 2 };
+const NOVOS = [ // por raridade: Nome|desenho|cor1|cor2
+`Pardal|p|#8d6e63|#d7ccc8,Andorinha|p|#1a237e|#eceff1,Rolinha|p|#a1887f|#d7ccc8,Tico-tico|p|#795548|#ff8a65,Curió|p|#212121|#6d4c41,Coleirinho|p|#546e7a|#fafafa,Joao-de-barro|p|#b5651d|#e0a96d,Sanhaço|p|#5c8fb8|#b3d4ea,Pintassilgo|p|#c6b800|#212121,Cambacica|p|#455a64|#ffee58,Corruíra|p|#8d5a2b|#d7a86e,Tiziu|p|#1c1c2e|#3949ab,Bigodinho|p|#263238|#ffffff,Caga-sebo|p|#689f38|#dce775,Anu-preto|a|#161616|#37474f,Quero-quero|pernas|#90a4ae|#fafafa,Gaivota|a|#eceff1|#cfd8dc,Mosca|mosca|#37474f|#b71c1c,Pernilongo|mosca|#8d8d8d|#424242,Abelha|abelha|#fbc02d|#212121,Borboleta Amarela|borb|#ffee58|#f9a825,Joaninha|joana|#e53935|#111111,Besouro Voador|joana|#2e7d32|#0b2a12`,
+`Cardeal|crista|#d32f2f|#ffcdd2,Gralha-azul|a|#1565c0|#0d47a1,Pica-pau|crista|#212121|#e53935,Periquito|cauda|#43a047|#c6ff00,Calopsita|crista|#bdbdbd|#fff176,Maritaca|cauda|#2e7d32|#ef5350,Saíra-sete-cores|a|#00bcd4|#ff9800,Tiê-sangue|a|#c62828|#212121,Martim-pescador|bicao|#0277bd|#ff8a65,Garça|pernas|#fafafa|#eceff1,Pelicano|bicao|#eceff1|#ffe082,Pato-selvagem|a|#2e7d32|#8d6e63,Ganso|pernas|#e0e0e0|#bdbdbd,Gavião-carijó|a|#78909c|#eeeeee,Falcão|a|#6d4c41|#ffe0b2,Morcego-vampiro|morc|#4e0d0d|#7f1d1d,Borboleta-azul|borb|#2979ff|#0d47a1,Borboleta-monarca|borb|#ff8f00|#bf360c,Mariposa|borb|#a1887f|#5d4037,Vagalume|vaga|#3e2723|#eeff41,Avião de Papel|papel|#fafafa|#90a4ae,Bexiga|bexiga|#e53935|#ff8a80,Pipa|pipa|#e53935|#ffeb3b,Guarda-chuva Perdido|guarda|#8e24aa|#ce93d8`,
+`Curiango|coruja|#6d5a45|#bcaaa4,Seriema|pernas|#a1887f|#d7ccc8,Condor|a|#212121|#eceff1,Cisne Negro|pernas|#111111|#424242,Tuiuiú|pernas|#fafafa|#d32f2f,Cacatua|crista|#fafafa|#fff59d,Morcego-albino|morc|#eeeeee|#f8bbd0,Avião Teco-teco|aviao|#e53935|#fafafa,Balão de São João|balao|#ff7043|#ffd54f,Balão de Ar Quente|balao|#1e88e5|#ffeb3b,Drone|drone|#37474f|#00e5ff,Helicóptero|heli|#2e7d32|#a5d6a7,Asa-delta|asad|#ff6f00|#1565c0,Paraquedista|paraq|#43a047|#ffee58,Planador|aviao|#eceff1|#29b6f6`,
+`Harpia|crista|#455a64|#eceff1,Quetzal|cauda|#00a152|#d50000,Ave-do-paraíso|leque|#ff8f00|#fff59d,Vassoura da Bruxa|bruxa|#4a148c|#76ff03,Avião a Jato|jato|#cfd8dc|#1565c0,Dirigível|dirig|#b0bec5|#e53935,Foguete|foguete|#fafafa|#e53935,Tapete Voador|tapete|#8e24aa|#ffca28,Biplano Antigo|aviao|#ffb300|#5d4037`,
+`Disco Voador|ovni|#90a4ae|#76ff03,Satélite|satel|#ffca28|#1976d2,Trenó Voador|treno|#c62828|#ffd54f,Cometa|cometa|#40c4ff|#e1f5fe,Morcego de Cristal|morc|#80deea|#e0f7fa,Coruja das Neves|coruja|#fafafa|#e3f2fd,Borboleta de Ouro|borb|#ffd600|#fff8e1,Águia Dourada|crista|#ffb300|#fff176`,
+`Grifo|chifres|#c8a165|#fff3e0,Ave do Arco-íris|cauda|#ff4081|#18ffff,Estrela Cadente|cometa|#ffea00|#ffffff`];
+const ASAS = { a: '', crista: 'crista', cauda: 'cauda', bicao: 'bicao', leque: 'leque', pernas: 'pernas', coruja: 'coruja', fogo: 'fogo', chifres: 'chifres' };
+// tamanho [comprimento, raio] dos desenhos especiais
+const MED = { mosca: [20, 7], abelha: [22, 8], borb: [24, 11], joana: [22, 9], vaga: [22, 8], morc: [30, 9], papel: [34, 8], bexiga: [20, 13], pipa: [28, 13], guarda: [28, 12], aviao: [48, 10], balao: [28, 17], drone: [34, 8], heli: [48, 11], asad: [46, 9], paraq: [28, 17], bruxa: [50, 11], jato: [52, 8], dirig: [54, 14], foguete: [46, 9], tapete: [46, 9], ovni: [44, 10], satel: [50, 9], treno: [50, 11], cometa: [40, 10] };
+NOVOS.forEach((lista, rar) => lista.split(',').forEach((txt, j) => {
+    const [n, art, c1, c2] = txt.split('|'), k = 'x' + rar + '_' + j, ave = art === 'p' || art in ASAS, [len, r] = MED[art] || (art === 'p' ? [24, 9] : [34, 10]);
+    T[k] = { z: 'c', len, r, cor: [c1, c2], pv: [6 + j % 9, 3 + j % 5, 1 + rar % 2 * .5, 3, 40 + (j % 4) * 20] };
+    if (art === 'p') T[k].art = 'p'; else if (ave) Object.assign(T[k], { asa: c2, bico: art === 'bicao' ? '#ff9800' : '#ffb300', enf: ASAS[art] }); else T[k].art = art;
+    NOMES[k] = n;
+}));
+// valor, vida e velocidade saem da raridade (os antigos entram na mesma tabela)
+const ANTIGOS = [['bemtevi', 'sabia', 'canario', 'pombo', 'morcego', 'libelula', 'marimbondo'], ['beijaflor'], ['tucano', 'arara', 'coruja'], ['flamingo', 'pavao', 'albino'], ['pomo'], ['fenix', 'dragao', 'trovao']];
+const TIERS = ANTIGOS.map((a, rar) => [...a, ...Object.keys(T).filter(k => k.startsWith('x' + rar + '_'))]);
+TIERS.forEach((l, rar) => l.forEach((k, j) => {
+    const d = T[k], novo = k[0] === 'x'; d.rar = rar;
+    d.val = [35, 90, 260, 650, 1400, 3500][rar] + (j % 6) * [8, 12, 30, 60, 120, 400][rar];
+    d.hp = novo ? [1, 1, 2, 3, 5, 8][rar] + (j % 4 === 3 ? 1 : 0) : (d.hp || HP0[k]);
+    if (novo) { const v = [52, 62, 70, 82, 100, 115][rar] + (j % 5) * 7; d.v = [v, v + 28]; }
+}));
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let SV = Object.assign({ money: 0, own: { sling: [0], stone: [0], band: [0] }, eq: { sling: 0, stone: 0, band: 0 }, hits: 0, best: 0, fase: 1, trof: {} }, ls.get('esSave', {}));
 const salvar = () => ls.set('esSave', SV);
@@ -137,7 +162,7 @@ function parar() { cancelAnimationFrame(raf); raf = 0; if (G) G.on = false; }
 function menu() {
     parar(); G = null; voltarJogo = false; tela = 'menu'; salvar();
     box.innerHTML = `<div class="es-topo"><button type="button" class="es-b sec" data-a="hub"><i class="fas fa-arrow-left"></i> Menu</button><span class="es-din">${R$(SV.money)}</span></div>
-    <h1>🎯 ESTILINGUE</h1><p class="es-sub" style="font-size:11px">versão 3</p><p class="es-sub">Pássaros, pombos, morcegos e outros bichos voadores cruzam o céu. Puxe o elástico, solte a pedra e ganhe dinheiro! Cabeçada vale mais, e acertos em sequência rendem bônus. Mas atenção: errar o tiro custa dinheiro! Os bichos se assustam e desviam quando a pedra passa perto! Procure os bichos dourados (valem x5). Gaste na loja para melhorar o estilingue, as pedras e os elásticos.</p>
+    <h1>🎯 ESTILINGUE</h1><p class="es-sub" style="font-size:11px">versão 4</p><p class="es-sub">Pássaros, pombos, morcegos e outros bichos voadores cruzam o céu. Puxe o elástico, solte a pedra e ganhe dinheiro! Cabeçada vale mais, e acertos em sequência rendem bônus. Mas atenção: errar o tiro custa dinheiro! Os bichos se assustam e desviam quando a pedra passa perto! Procure os bichos dourados (valem x5). Gaste na loja para melhorar o estilingue, as pedras e os elásticos.</p>
     <div class="es-res">Fase atual: <b>${SV.fase}</b><br>Fase de ${ROUND / 60} min; no fim vem o chefe gigante<br>${META} abates seguidos = revoada<br>🏆 Melhor rodada: <b>${R$(SV.best)}</b><br>🎯 Bichos acertados: ${SV.hits}</div>
     <button type="button" class="es-b big" data-a="jogar">▶ Jogar fase ${SV.fase}</button><button type="button" class="es-b" data-a="loja">🛒 Loja</button><button type="button" class="es-b" data-a="trofeus">🏆 Conquistas</button>${SV.fase > 1 ? '<button type="button" class="es-b sec" data-a="zerar">↺ Recomeçar da fase 1</button>' : ''}
     <p class="es-sub">Arraste na tela para trás (como num estilingue de verdade) e solte. Segure para ver a mira de rastro: estilingues e elásticos melhores mostram um rastro maior. Elites 💪 aguentam vários tiros. No chefe 👑, só o ponto vermelho tira vida.</p>`;
@@ -159,10 +184,10 @@ function loja() {
 function sala() {
     parar(); if (!voltarJogo) G = null; tela = 'trofeus';
     const card = (k, rar) => { const n = SV.trof[k] || 0; return `<div class="es-trof" style="border-color:${n ? RAR[rar][1] : '#456'}"><canvas data-k="${k}" width="180" height="128"${n ? '' : ' class="oculto"'}></canvas><b>${n ? NOMES[k] : '???'}</b><br>${n ? '× ' + n : 'não abatido'}</div>`; };
-    const keys = Object.keys(T).filter(k => k === 'pombo' || ZON.c.includes(k) || T[k].rar), tem = keys.filter(k => SV.trof[k]).length;
+    const keys = TIERS.flat(), tem = keys.filter(k => SV.trof[k]).length;
     box.innerHTML = `<div class="es-topo"><button type="button" class="es-b sec" data-a="${voltarJogo ? 'retomar' : 'menu'}"><i class="fas fa-arrow-left"></i> Voltar</button><span>${tem + CHEFES.filter((x, i) => SV.trof['b' + i]).length}/${keys.length + CHEFES.length}</span></div><h1>🏆 CONQUISTAS</h1>`
-        + RAR.slice(0, 5).map(([nome, cor], r) => `<h3 style="margin:4px 0;color:${cor}">${nome}</h3><div class="es-grade">${keys.filter(k => (T[k].rar || 0) === r).map(k => card(k, r)).join('')}</div>`).join('')
-        + `<h3 style="margin:4px 0;color:#ff5252">Chefes gigantes</h3><div class="es-grade">${CHEFES.map((ch, i) => { const n = SV.trof['b' + i] || 0; return `<div class="es-trof" style="border-color:${n ? '#ff5252' : '#456'}"><canvas data-b="${i}" width="180" height="128"${n ? '' : ' class="oculto"'}></canvas><b>${n ? ch.n : '???'}</b><br>${n ? '× ' + n : 'fase ' + (i + 1)}</div>`; }).join('')}</div>`
+        + RAR.map(([nome, cor], r) => `<h3 style="margin:4px 0;color:${cor}">${nome} (${TIERS[r].filter(k => SV.trof[k]).length}/${TIERS[r].length})</h3><div class="es-grade">${TIERS[r].map(k => card(k, r)).join('')}</div>`).join('')
+        + `<h3 style="margin:4px 0;color:#ff5252">Chefes gigantes (${CHEFES.filter((x, i) => SV.trof['b' + i]).length}/${CHEFES.length})</h3><div class="es-grade">${CHEFES.map((ch, i) => { const n = SV.trof['b' + i] || 0; return `<div class="es-trof" style="border-color:${n ? '#ff5252' : '#456'}"><canvas data-b="${i}" width="180" height="128"${n ? '' : ' class="oculto"'}></canvas><b>${n ? ch.n : '???'}</b><br>${n ? '× ' + n : 'fase ' + (i + 1)}</div>`; }).join('')}</div>`
         + `<div class="es-res">💪 Elites: ${SV.trof._elite || 0} · ⭐ Dourados: ${SV.trof._dourado || 0}</div>`;
     box.querySelectorAll('canvas[data-b]').forEach(cv => { const c = cv.getContext('2d'); c.setTransform(.55, 0, 0, .55, 90, 66); CHEFES[+cv.dataset.b].d(c, 0); });
     box.querySelectorAll('canvas[data-k]').forEach(cv => { const c = cv.getContext('2d'), d = T[cv.dataset.k]; c.setTransform(2, 0, 0, 2, 0, 0); desenharBicho(c, { tipo: cv.dataset.k, d, z: 'c', x: 45, y: 36, dir: 1, ang: 0, age: .1, sc: Math.min(1.2, 52 / (d.len * 1.22 + 14)) }, false, 1); });
@@ -215,29 +240,30 @@ function falha() {
 
 // ------------------------------------------------ bichos
 function spawn(z, inicio, forcado, rv) {
-    const tipo = forcado || ZON[z][Math.floor(Math.random() * ZON[z].length)], d = T[tipo], v = d.v[0] + Math.random() * (d.v[1] - d.v[0]);
+    const tipo = forcado || sorteia(inicio), d = T[tipo], v = d.v[0] + Math.random() * (d.v[1] - d.v[0]);
     let dir = Math.random() < .5 ? 1 : -1; 
     let x = inicio ? 60 + Math.random() * (W - 40) : (dir > 0 ? -50 : W + 50), y;
     
     if (z === 'm') y = [285, 325, 365][Math.floor(Math.random() * 3)]; else if (z === 'c') y = 70 + Math.random() * 330; else y = 232 + Math.random() * 4;
     const o = { tipo, z, d, x, y, y0: y, by: y, ty: y, dir, v, ph: Math.random() * 6.28, age: Math.random() * 5, st: 'v', vx: 0, vy: 0, ang: 0, wv: 0, par: Math.random() * 2, hop: 0, landY: 540 + Math.random() * 50 };
-    o.sc = 1.15; o.hp = o.hp0 = d.hp || HP[tipo]; o.vm = 1; o.v *= 1 + Math.min(.5, (G.fase - 1) * .05);
-    if (d.rar) { o.voltas = d.rar >= 3 ? 2 : 0; if (d.rar === 4) { o.voltas = 3; o.sc = 1; } if (d.rar === 5) { o.boss = 1; o.sc = tipo === 'morcegao' ? 2.4 : 1.8; o.hp = o.hp0 = d.hp + (G.fase - 1) * 2; o.voltas = 4; } }
+    o.sc = 1.15; o.hp = o.hp0 = d.hp || 1; o.vm = 1; o.v *= 1 + Math.min(.5, (G.fase - 1) * .05);
+    if (d.rar >= 4 && !rv) o.voltas = 2; if (tipo === 'pomo') { o.voltas = 3; o.sc = 1; }
     if (rv) { o.rv = 1; o.hp = o.hp0 = 1; o.sc = .9; o.dir = rv; o.x = rv > 0 ? -20 - Math.random() * 60 : W + 20 + Math.random() * 60; o.y = o.by = o.ty = 50 + Math.random() * 350; o.v = 130 + Math.random() * 90; }
-    if (!inicio && !forcado) { const r = Math.random(); if (r < .15) { o.elite = 1; o.sc = 1.4; o.hp = o.hp0 = Math.ceil(o.hp * 2.5); o.vm = 3; } else if (r < .22) { o.gold = true; o.v *= 1.3; } }
+    if (!inicio && !forcado && d.rar < 2) { const r = Math.random(); if (r < .15) { o.elite = 1; o.sc = 1.4; o.hp = o.hp0 = Math.ceil(o.hp * 2.5); o.vm = 3; } else if (r < .22) { o.gold = true; o.v *= 1.3; } }
     G.cr.push(o);
-    if (d.rar && d.rar < 5) aviso(['', '✨ RARO: ', '💎 ULTRA RARO: ', '🔥 LENDÁRIO: ', '🏅 '][d.rar] + NOMES[tipo] + '!', RAR[d.rar][1]);
+    if (d.rar >= 2 && !rv) aviso(['', '', '✨ RARO: ', '🔮 SUPER RARO: ', '💎 ULTRA RARO: ', '🔥 LENDÁRIO: '][d.rar] + NOMES[tipo] + '!', RAR[d.rar][1], d.rar > 2 ? 1.8 : 1);
 }
 function aviso(txt, c, t = 1.8) { G.fx.push({ k: 't', x: W / 2, y: 110 + (G.fx.filter(f => f.k === 't' && f.x === W / 2).length % 3) * 24, t, txt, c }); if (t > 1) tom(700, .25, .05, 'triangle', 1400); }
-function sorteiaEspecial() {
-    const r = Math.random(), b = 1 + Math.min(1.5, (G.fase - 1) * .15), rar = r < .006 * b ? 3 : r < .021 * b ? 4 : r < .046 * b ? 2 : r < .12 * b ? 1 : 0;
-    if (!rar) return null; const l = especiais(rar); return l[Math.floor(Math.random() * l.length)];
+const pega = l => l[Math.floor(Math.random() * l.length)];
+function sorteia(inicio) { // comum 58% · incomum 25% · raro 10% · super 4,5% · ultra 1,9% · lendário 0,6% (raros sobem um pouco a cada fase)
+    if (inicio) return pega(TIERS[0]); if (G.chefe) return pega(TIERS[Math.random() < .75 ? 0 : 1]);
+    const r = Math.random(), b = 1 + Math.min(1, (G.fase - 1) * .08), rar = r < .006 * b ? 5 : r < .025 * b ? 4 : r < .07 * b ? 3 : r < .17 * b ? 2 : r < .42 ? 1 : 0;
+    return pega(TIERS[rar]);
 }
 const PV = { bemtevi: [9, 5, 1.2, 2.5, 45], sabia: [9, 5, 1.2, 2.5, 45], canario: [11, 5, 1, 2, 55], pombo: [7, 4, 2, 4, 28], morcego: [16, 9, .3, .8, 150], beijaflor: [30, 2, .4, 1.1, 110], libelula: [24, 2, .4, 1.2, 100], marimbondo: [22, 8, .3, .8, 120], tucano: [9, 6, 1.2, 2.5, 60], arara: [8, 7, 1.5, 3, 60], coruja: [6, 4, 2, 3.5, 35], flamingo: [6, 6, 1.5, 3, 55], pavao: [7, 5, 1.5, 3, 45], albino: [13, 6, .6, 1.4, 110], fenix: [10, 9, .8, 1.6, 130], dragao: [8, 10, .8, 1.8, 110], trovao: [16, 8, .4, 1, 170], pomo: [22, 9, .25, .6, 260], urubu: [4, 4, 1.5, 3, 40], gaviao: [6, 5, 1, 2, 70], morcegao: [8, 8, .8, 1.6, 80] };
-const HP = { bemtevi: 1, sabia: 1, canario: 1, beijaflor: 1, libelula: 1, pombo: 2, morcego: 2, marimbondo: 2 }; // vida base (pedra comum = 1 de dano)
 function mover(o, dt) {
     if (G.frz[o.z] > 0) return;
-    const P = PV[o.tipo], sp = o.v * (o.scare > 0 ? 1.8 : 1) * (o.slw > 0 ? .4 : 1); o.age += dt; if (o.slw > 0) o.slw -= dt; o.scare = Math.max(0, (o.scare || 0) - dt);
+    const P = o.d.pv || PV[o.tipo], sp = o.v * (o.scare > 0 ? 1.8 : 1) * (o.slw > 0 ? .4 : 1); o.age += dt; if (o.slw > 0) o.slw -= dt; o.scare = Math.max(0, (o.scare || 0) - dt);
     o.par -= dt; if (o.par < 0) { o.par = P[2] + Math.random() * (P[3] - P[2]); o.ty = 60 + Math.random() * 340; if (o.tipo === 'beijaflor') o.pausa = !o.pausa; }
     const want = Math.max(-P[4], Math.min(P[4], (o.ty - o.by) * 1.6)); o.vy += (want - o.vy) * Math.min(1, dt * 4);
     o.by = Math.max(40, Math.min(430, o.by + o.vy * dt));
@@ -288,7 +314,8 @@ function passo(dtReal) {
     if (!G.chefe) G.tempo -= dtReal; const et = $('esTempo'); if (et) et.textContent = G.chefe ? '👑 CHEFE' : '⏱ ' + fmt(Math.max(0, G.tempo));
     G.rec = Math.max(0, G.rec - dtReal); for (const k in G.frz) G.frz[k] = Math.max(0, G.frz[k] - dt);
     fases(dtReal);
-    { G.spawn.c -= dt; const n = G.cr.filter(o => o.st === 'v' && !o.rv).length; if (G.spawn.c <= 0) { G.spawn.c = .7 + Math.random() * .9; if (n < (G.chefe ? 6 : 9)) spawn('c', !!0, G.chefe ? null : sorteiaEspecial()); } }
+    if (G.acabou && (G.acabou -= dtReal) <= 0) return fimFase();
+    if (!G.acabou) { G.spawn.c -= dt; const n = G.cr.filter(o => o.st === 'v' && !o.rv).length; if (G.spawn.c <= 0) { G.spawn.c = .7 + Math.random() * .9; if (n < (G.chefe ? 6 : 9)) spawn('c'); } }
     for (const o of G.cr) {
         if (o.st === 'v') { mover(o, dt); if (o.flash > 0) o.flash -= dtReal; if (o.psn) { o.psn.t -= dt; o.psn.tk -= dt; if (o.psn.tk <= 0) { o.psn.tk = .5; acerto(o, o.psn.s, 3); } if (o.psn && o.psn.t <= 0) o.psn = null; } }
         else if (o.st === 'ko') {
@@ -312,7 +339,7 @@ function passo(dtReal) {
         for (const q of G.cr) if (q.st === 'v' && !q.scare && Math.hypot(q.x - s.x, q.y - s.y) < 55 + q.d.len * .3) { q.scare = .8; q.ty = q.y + (Math.random() < .5 ? -1 : 1) * 120; q.par = .8; }
         s.tp.push([s.x, s.y]); if (s.tp.length > 16) s.tp.shift();
         if (s.st.tr && !s.morta) { const tc = s.st.tr; for (let q = 0; q < 2; q++) G.fx.push({ k: 'tr', x: s.x + (Math.random() - .5) * 4, y: s.y + (Math.random() - .5) * 4, t: .35 + Math.random() * .2, vy: s.st.burn ? -45 : 0, r: 2 + Math.random() * 3.5, c: tc[Math.floor(Math.random() * tc.length)] }); }
-        if (s.morta && !s.cnt) { s.cnt = 1; if (--s.sh.n <= 0 && !s.sh.hit && !(G.rv > 0) && !G.chefe) falha(); }
+        if (s.morta && !s.cnt) { s.cnt = 1; if (--s.sh.n <= 0 && !s.sh.hit && !(G.rv > 0) && !G.chefe && !G.acabou) falha(); }
     }
     G.pd = G.pd.filter(s => !s.morta);
     for (const f of G.fx) { f.t -= dtReal; if (f.k === 'p') { f.x += f.vx * dtReal; f.y += f.vy * dtReal; f.vy += 600 * dtReal; } else if (f.k === 't') f.y -= 30 * dtReal; else if (f.k === 'tr') f.y += (f.vy || 0) * dtReal; } G.fx = G.fx.filter(f => f.t > 0);
@@ -320,15 +347,21 @@ function passo(dtReal) {
     for (const n of G.nuvens) { n.x += 6 * n.s * dtReal; if (n.x > W + 60) n.x = -80; }
 }
 function recorde() { if (G.ganho > SV.best) SV.best = G.ganho; }
+function fimFase() {
+    G.fim = true; parar(); salvar(); tom(520, .3, .06); setTimeout(() => tom(780, .4, .06), 200); tela = 'fim';
+    box.innerHTML = `<h1>✅ Fase ${G.fase} completa!</h1><div class="es-res">Você ganhou<br><b>${R$(G.ganho)}</b><br>👑 Bônus do chefe: ${R$(G.bonus)}<br>🎯 ${G.acertos} bichos abatidos<br>💰 Carteira: ${R$(SV.money)}</div>
+    <button type="button" class="es-b big" data-a="jogar">▶ Próxima fase (${SV.fase})</button><button type="button" class="es-b" data-a="loja">🛒 Loja</button><button type="button" class="es-b" data-a="trofeus">🏆 Conquistas</button><button type="button" class="es-b sec" data-a="menu">Menu</button>`;
+}
 function fases(dt) {
+    if (G.acabou) return;
     if (!G.chefe && G.tempo <= 0) {
-        const i = (G.fase - 1) % CHEFES.length, hp = Math.min(20, 7 + G.fase);
+        const i = (G.fase - 1) % CHEFES.length, hp = 10 + 3 * (G.fase - 1);
         G.chefe = { i, hp, max: hp, pt: 0, inv: 1.5, t: 0, y: -160 };
         aviso('👑 CHEFE: ' + CHEFES[i].n + '!', '#ff5252', 3); aviso('Acerte o ponto vermelho', '#fff', 3); tom(70, .9, .1, 'sawtooth', 45);
     }
     const b = G.chefe; if (b) { b.t += dt; b.y += (CY - b.y) * Math.min(1, dt * 2.5); b.inv = Math.max(0, b.inv - dt); }
     if (G.rvP && G.rv <= 0) { G.rvP = 0; G.rv = RV_T; G.rvCd = 0; G.rvDir = Math.random() < .5 ? 1 : -1; aviso('🐦 ' + G.seq + ' SEGUIDOS! REVOADA!', '#fff176', 2.5); }
-    if (G.rv > 0) { G.rv -= dt; G.rvCd -= dt; while (G.rvCd <= 0) { G.rvCd += .07; const l = ['bemtevi', 'sabia', 'canario', 'pombo']; spawn('c', false, l[Math.floor(Math.random() * l.length)], Math.random() < .8 ? G.rvDir : -G.rvDir); } }
+    if (G.rv > 0) { G.rv -= dt; G.rvCd -= dt; while (G.rvCd <= 0) { G.rvCd += .07; spawn('c', false, pega(['bemtevi', 'sabia', 'canario', 'pombo']), Math.random() < .8 ? G.rvDir : -G.rvDir); } }
 }
 const CY = 205;
 function posPonto() { const b = G.chefe, p = CHEFES[b.i].p[b.pt]; return { x: W / 2 + p[0], y: b.y + Math.sin(b.t * 1.8) * 5 + p[1] }; }
@@ -341,9 +374,9 @@ function pontoVital(s, dt) { // testa o trajeto da pedra neste quadro; o corpo d
     if (b.hp > 0) { let n; do { n = Math.floor(Math.random() * CHEFES[b.i].p.length); } while (n === b.pt); b.pt = n; return; }
     const bonus = 1000 + 300 * G.fase; G.ganho += bonus; SV.money += bonus; SV.trof['b' + b.i] = (SV.trof['b' + b.i] || 0) + 1;
     for (let i = 0; i < 9; i++) G.fx.push({ k: 'ex', x: W / 2 + (Math.random() - .5) * 200, y: CY + (Math.random() - .5) * 160, t: .5, R: 30 + Math.random() * 30, c: ['#ff1744', '#ffd54f', '#ff9100'][i % 3] });
-    G.shake = 1.2; G.chefe = null; G.fase++; SV.fase = G.fase; G.tempo = ROUND; G.spawn.c = 1.5; recorde(); salvar();
+    G.shake = 1.2; G.chefe = null; G.acabou = 2; G.bonus = bonus; G.rec = 99; G.rv = G.rvP = 0; G.cr = []; SV.fase = G.fase + 1; recorde(); salvar();
     const e = $('esDin'); if (e) e.textContent = R$(G.ganho);
-    aviso('🏆 Chefe abatido! +' + R$(bonus), '#9be37f', 2.5); aviso('➡ FASE ' + G.fase, '#ffd54f', 2.5);
+    aviso('🏆 Chefe abatido! +' + R$(bonus), '#9be37f', 2.5); aviso('✅ FASE ' + G.fase + ' COMPLETA', '#ffd54f', 2.5);
 }
 
 // ------------------------------------------------ 15 chefes (desenho centrado em 0,0; p = pontos vitais)
@@ -368,6 +401,46 @@ const CHEFES = [
     { n: 'Escorpião Voador', g: '#ffab40', p: [[0, -110], [0, 0], [0, 45], [-105, -45], [105, -45], [48, -82]], d(c, t) { const m = Math.sin(t * 3) * 8; lados(s => { c.globalAlpha = .5; EB(c, s * 75, 5 + m, 60, 20, '#ffe0b2', s * .25); c.globalAlpha = 1; for (let i = 0; i < 4; i++) curva(c, s * 25, 5 + i * 18, s * 65, 5 + i * 22, s * 72, 45 + i * 22, 6, '#bf360c'); curva(c, s * 28, -10, s * 100, 0, s * 105, -40, 15, '#e65100'); poli(c, [s * 90, -35, s * 80, -80 - m, s * 105, -62, s * 112, -92 - m, s * 138, -55, s * 122, -30], '#ff6d00', '#fff3e0'); }); EB(c, 0, 5, 36, 35, '#d84315'); EB(c, 0, 45, 28, 28, '#bf360c'); curva(c, 0, 65, 130, 70, 60, -60, 17, '#e64a19'); curva(c, 60, -60, 35, -115, 0, -105, 13, '#ff7043'); E(c, 0, -108, 15, 15, '#8d6e63'); poli(c, [-7, -98, 7, -98, -4, -68], '#76ff03', '#1b5e20'); olhos(c, 13, -10, 7, '#000000'); olhos(c, 13, -10, 4, '#ffea00'); } },
     { n: 'Baiacu Celeste', g: '#fff176', p: [[0, -65], [-55, 0], [55, 0], [0, 55], [-32, -35], [32, 30]], d(c, t) { const r = 82 + Math.sin(t * 2.5) * 6; for (let i = 0; i < 20; i++) { const a = i * .314, co = Math.cos(a), se = Math.sin(a); poli(c, [co * r - se * 10, se * r + co * 10, co * (r + 30), se * (r + 30), co * r + se * 10, se * r - co * 10], '#8d6e63'); } lados(s => poli(c, [s * 75, 0, s * 140, -30 + Math.sin(t * 8) * 14, s * 132, 30], '#ff8f00')); EB(c, 0, 0, r, r, '#fbc02d'); EB(c, 0, 32, r * .68, r * .45, '#fff9c4'); for (const [x, y] of [[-45, -45], [10, -55], [50, -30], [-60, 20], [62, 25]]) E(c, x, y, 7, 6, '#a1887f'); olhos(c, 34, -18, 17, '#64ffda'); EB(c, 0, 22, 20, 13, '#e64a19'); EB(c, 0, 22, 11, 7, '#3e0000'); } }
 ];
+// Nome|corpo|asas|adorno|olhos|boca|cor1|cor2|cor3
+`Gárgula de Pedra|0|0|0|2|1|#78909c|#455a64|#ffea00,Bruxa Gigante|7|1|2|2|2|#6a1b9a|#212121|#76ff03,Nave-Mãe|3|6|3|1|3|#90a4ae|#37474f|#00e5ff,Balão Assombrado|1|7|1|2|2|#e64a19|#4e342e|#fff176,Rei Caveira|4|0|2|2|2|#eceff1|#4a148c|#ff1744,Grifo Imperial|0|1|3|2|0|#c8a165|#8d6e63|#ffea00,Golem Voador|3|3|0|1|2|#8d6e63|#5d4037|#ff9100,Nuvem Trovejante|5|5|4|2|2|#546e7a|#fff176|#fff176,Estrela Faminta|2|5|1|2|1|#ffc400|#ff6f00|#ffffff,Cristal Vivo|6|3|4|3|3|#4dd0e1|#e1f5fe|#d500f9,Coração Sombrio|8|0|0|1|1|#880e4f|#311b92|#ff4081,Abóbora Voadora|9|1|5|2|2|#ef6c00|#33691e|#ffee58,Mosca Rainha|0|2|1|6|3|#33691e|#b2ff59|#ff1744,Ciclope Alado|1|0|0|1|2|#7cb342|#33691e|#ff6d00,Pégaso Negro|7|1|5|2|3|#263238|#5c6bc0|#80d8ff,Máquina de Guerra|3|4|3|3|2|#607d8b|#ffb300|#ff1744,Tengu Vermelho|4|1|2|2|0|#c62828|#1a1a1a|#ffd600,Lula Cósmica|6|7|4|3|0|#4527a0|#7c4dff|#18ffff,Sapo Celestial|1|2|2|2|2|#2e7d32|#aed581|#ffd600,Medusa do Céu|5|7|5|2|1|#26a69a|#66bb6a|#ffea00,Dragão de Gelo|2|0|5|2|1|#81d4fa|#0277bd|#e1f5fe,Lanterna Fantasma|9|5|4|1|2|#b388ff|#ea80fc|#ffffff,Louva-a-deus Titã|6|2|1|2|3|#558b2f|#c5e1a5|#ff6f00,Foguete Maligno|7|4|3|1|2|#b71c1c|#eceff1|#ffea00,Totem Voador|3|1|0|6|2|#795548|#d32f2f|#76ff03,Sol Furioso|1|5|2|2|1|#ff9100|#ffea00|#d50000,Lua Devoradora|4|6|4|2|2|#cfd8dc|#5c6bc0|#40c4ff,Quimera|0|3|5|6|1|#ad1457|#ff8a65|#ffea00,Cérbero Alado|5|0|3|6|1|#3e2723|#6d4c41|#ff3d00,Anjo de Ferro|8|1|4|1|3|#b0bec5|#fafafa|#40c4ff,Vulcão Vivo|2|4|0|2|2|#4e342e|#ff3d00|#ffd600,Olho Ancestral|1|7|0|1|3|#eceff1|#8e24aa|#00e676,Carrossel Maldito|9|3|2|3|2|#ec407a|#26c6da|#fff176,Leviatã Celeste|6|1|3|6|1|#00695c|#1de9b6|#ffab00,Imperador do Vazio|8|5|2|3|2|#1a0033|#d500f9|#ffffff`.split(',').forEach(txt => {
+    const [n, corpo, asa, adorno, no, boca, a, b, o] = txt.split('|');
+    CHEFES.push({ n, g: b, p: [[0, -52], [0, 8], [0, 55], [-105, -20], [105, -20], [-40, 30], [40, 30]], d: (c, t) => monstro(c, t, +corpo, +asa, +adorno, +no, +boca, a, b, o) });
+});
+function monstro(c, t, corpo, asa, adorno, no, boca, a, b, o) {
+    const f = Math.sin(t * 4) * 16;
+    lados(s => { // asas
+        if (asa === 0) poli(c, [s * 30, -10, s * 75, -90 + f, s * 150, -65 + f, s * 122, -30 + f, s * 140, 25 + f, s * 98, 5, s * 80, 50, s * 35, 30], b);
+        else if (asa === 1) for (let i = 4; i >= 0; i--) EB(c, s * (60 + i * 17), -38 + i * 13 + f * i / 4, 42 - i * 3, 14, i % 2 ? a : b, s * (-.55 + i * .13));
+        else if (asa === 2) { c.globalAlpha = .7; EB(c, s * 95, -45 + f, 60, 24, b, -s * .35); EB(c, s * 88, 22 - f, 50, 19, b, s * .35); c.globalAlpha = 1; }
+        else if (asa === 3) for (let i = 0; i < 4; i++) poli(c, [s * 35, -30 + i * 18, s * (150 - i * 9), -90 + i * 45 + f * .6, s * (100 - i * 6), -45 + i * 36], i % 2 ? a : b);
+        else if (asa === 4) { poli(c, [s * 35, -25, s * 135, 0, s * 135, 25, s * 35, 25], b); EB(c, s * 112, 28, 17, 30, a); poli(c, [s * 100, 55, s * 124, 55, s * 112, 92 + f], '#ff9100', '#ffea00'); }
+        else if (asa === 5) for (let i = 0; i < 7; i++) { const an = -1.3 + i * .43, r = 135 + Math.sin(t * 5 + i) * 12; poli(c, [s * Math.cos(an - .14) * 60, Math.sin(an - .14) * 60, s * Math.cos(an) * r, Math.sin(an) * r * .8, s * Math.cos(an + .14) * 60, Math.sin(an + .14) * 60], i % 2 ? b : a); }
+        else if (asa === 6) { curva(c, s * 40, 0, s * 90, -30, s * 120, -15 + f * .5, 9, a); EB(c, s * 120, -15 + f * .5, 36, 11, b); EB(c, s * 120, -26 + f * .5, 15, 9, o); for (let i = 0; i < 3; i++) E(c, s * (100 + i * 20), -12 + f * .5, 3.5, 3.5, Math.sin(t * 9 + i) > 0 ? o : '#fff'); }
+        else for (let i = 0; i < 4; i++) { const m = Math.sin(t * 4 + i) * 16; curva(c, s * 25, -10 + i * 14, s * (100 + i * 8), -60 + i * 40 + m, s * (138 - i * 20), -20 + i * 38 - m, 13 - i * 2, b); E(c, s * (138 - i * 20), -20 + i * 38 - m, 6, 6, o); }
+    });
+    if (corpo === 0) { EB(c, 0, 22, 45, 62, a); EB(c, 0, -45, 34, 30, a); }
+    else if (corpo === 1) EB(c, 0, 0, 72, 72, a);
+    else if (corpo === 2) poli(c, [0, -95, 28, -32, 85, -25, 45, 22, 58, 85, 0, 55, -58, 85, -45, 22, -85, -25, -28, -32], a);
+    else if (corpo === 3) poli(c, [-42, -75, 42, -75, 72, 0, 42, 78, -42, 78, -72, 0], a);
+    else if (corpo === 4) { EB(c, 0, -15, 66, 62, a); poli(c, [-38, 30, 38, 30, 28, 82, -28, 82], a); for (let x = -18; x <= 18; x += 12) Ln(c, x, 55, x, 80, 3, '#222'); }
+    else if (corpo === 5) for (const [x, y, r] of [[-48, 15, 38], [48, 15, 38], [-28, -28, 42], [28, -34, 46], [0, 22, 52]]) E(c, x, y, r, r, a);
+    else if (corpo === 6) { poli(c, [0, -100, 52, -20, 0, 100, -52, -20], a); poli(c, [0, -100, 18, -20, 0, 100, -18, -20], b); }
+    else if (corpo === 7) { poli(c, [-30, -15, 30, -15, 55, 90, -55, 90], a); EB(c, 0, -40, 40, 38, a); }
+    else if (corpo === 8) { c.beginPath(); c.moveTo(0, 88); c.bezierCurveTo(-130, 5, -65, -105, 0, -48); c.bezierCurveTo(65, -105, 130, 5, 0, 88); c.fillStyle = a; c.fill(); c.strokeStyle = o; c.lineWidth = 3; c.stroke(); }
+    else { EB(c, 0, 5, 75, 66, a); for (const x of [-48, -24, 24, 48]) curva(c, x, -46, x * 1.5, 5, x, 56, 3, b); }
+    const topo = -76;
+    if (adorno === 0) lados(s => curva(c, s * 24, topo + 8, s * 75, topo - 5, s * 58, topo - 45, 11, '#fff8e1'));
+    else if (adorno === 1) lados(s => { curva(c, s * 12, topo, s * 22, topo - 42, s * 55, topo - 36, 4, a); E(c, s * 55, topo - 36, 8, 8, o); });
+    else if (adorno === 2) poli(c, [-34, topo + 8, -38, topo - 30, -17, topo - 12, 0, topo - 42, 17, topo - 12, 38, topo - 30, 34, topo + 8], '#ffc400', '#7a5a00');
+    else if (adorno === 3) { Ln(c, 0, topo, 0, topo - 32, 5, b); E(c, 0, topo - 36, 9, 9, Math.sin(t * 7) > 0 ? o : '#fff'); }
+    else if (adorno === 4) { c.strokeStyle = o; c.lineWidth = 6; c.beginPath(); c.ellipse(0, topo - 25 + Math.sin(t * 3) * 3, 40, 10, 0, 0, 6.2832); c.stroke(); }
+    else lados(s => poli(c, [s * 15, topo + 5, s * 65, topo - 38, s * 52, topo + 26], b));
+    if (no === 1) olhos(c, 0, -26, 25, o); else if (no === 2) olhos(c, 24, -30, 14, o); else if (no === 3) { olhos(c, 29, -22, 11, o); olhos(c, 0, -48, 10, o); } else for (const [x, y, r] of [[18, -28, 11], [42, -18, 7], [14, -52, 7]]) olhos(c, x, y, r, o);
+    if (boca === 0) poli(c, [-18, 6, 18, 6, 0, 42], '#ff9800', '#5d4037');
+    else if (boca === 1) { EB(c, 0, 20, 30, 16, '#1a0000'); for (let x = -22; x <= 16; x += 12) poli(c, [x, 9, x + 9, 9, x + 4, 22], '#fff', '#999'); }
+    else if (boca === 2) { curva(c, -32, 10, 0, 48, 32, 10, 8, '#1a0000'); for (const x of [-16, 0, 16]) Ln(c, x, 22, x, 32, 4, '#fff'); }
+    else { curva(c, 0, 5, -5, 40, 18, 45, 9, b); E(c, 18, 45, 7, 7, o); }
+}
 function desenharChefe(c) {
     const b = G.chefe, ch = CHEFES[b.i], y = b.y + Math.sin(b.t * 1.8) * 5;
     const g = c.createRadialGradient(W / 2, y, 20, W / 2, y, 175); g.addColorStop(0, ch.g); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = .35; c.fillStyle = g; c.fillRect(0, y - 175, W, 350); c.globalAlpha = 1;
@@ -412,14 +485,43 @@ const DRAW = {
         c.save(); c.translate(-2, -3); c.rotate(-.5 + f * .9); EB(c, -2, -10, 6, 13, d.asa, .2); c.restore(); },
     pomo(c, t, ko) { const f = ko ? 0 : Math.abs(Math.sin(t * 34)); c.globalAlpha = .8; for (const s of [-1, 1]) { EB(c, s * 12, -4 - 5 * f, 9, 3.4, '#fffde7', -s * (.2 + .5 * f)); } c.globalAlpha = 1; EB(c, -3, 1, 6.5, 8, '#ffc107'); EB(c, 3, 1, 6.5, 8, '#ffb300'); E(c, -3, -3, 2.4, 1.8, '#fffde7'); LB(c, 0, -6, 1, -11, 1.6, '#795548'); EB(c, 4.5, -10, 4, 2, '#7cb342', -.4); }
 };
+const tri = (c, f, ...p) => { c.fillStyle = f; c.strokeStyle = 'rgba(20,10,0,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fill(); c.stroke(); };
+const asas = (c, t, v, x, y, rx, ry) => { const f = Math.abs(Math.sin(t * v)); c.globalAlpha = .65; EB(c, x, -y - 3 * f, rx, ry, '#e3f2fd', -.4); EB(c, x, y + 3 * f, rx, ry, '#e3f2fd', .4); c.globalAlpha = 1; };
+const ART = {
+    mosca(c, t, a, b) { asas(c, t, 40, -3, 6, 9, 4); EB(c, -3, 0, 7, 4.5, a); EB(c, 6, 0, 4.5, 4, a); E(c, 8, -2, 2.6, 2.6, b); LB(c, 10, 1, 17, 3, 1, '#222'); },
+    abelha(c, t, a, b) { asas(c, t, 36, -1, 8, 8, 5); EB(c, -3, 0, 10, 7, a); for (const x of [-8, -3, 2]) LB(c, x, -5, x, 5, 2.4, b); EB(c, 9, -1, 5, 5, '#3e2723'); olho(c, 11, -2, 1.8); LB(c, -13, 0, -17, 1, 1.5, b); },
+    borb(c, t, a, b) { const k = .35 + .65 * Math.abs(Math.sin(t * 12)); for (const s of [-1, 1]) { EB(c, 3, s * 9 * k, 9, 9 * k, a, s * .5); EB(c, -8, s * 7 * k, 7, 6.5 * k, b, -s * .4); E(c, 4, s * 10 * k, 2.6, 2.6 * k, '#fff'); } EB(c, -1, 0, 11, 2.6, '#3e2723'); olho(c, 10, -1, 1.7); LB(c, 11, -2, 17, -8, 1, '#3e2723'); },
+    joana(c, t, a, b) { asas(c, t, 30, -4, 11, 10, 4); EB(c, -1, 0, 11, 9, a); LB(c, -12, 0, 9, 0, 1.3, b); for (const [x, y] of [[-5, -4], [1, 4], [-6, 4], [3, -4]]) E(c, x, y, 2, 2, b); EB(c, 11, 0, 4.5, 5, '#111'); olho(c, 13, -2, 1.6); },
+    vaga(c, t, a, b) { c.globalAlpha = .3 + .25 * Math.sin(t * 9); E(c, -9, 1, 14, 12, b); c.globalAlpha = 1; asas(c, t, 34, 0, 7, 8, 4); EB(c, -7, 1, 7, 5.5, b); EB(c, 2, 0, 8, 5, a); olho(c, 8, -1, 2.2); },
+    morc(c, t, a, b) { const f = Math.sin(t * 16) * 7; tri(c, a, 0, -2, -5, -20 + f, -11, -12 + f, -17, -19 + f, -21, -3 + f, -8, 3); EB(c, 0, 0, 9, 7, b); EB(c, 8, -2, 6, 5, b); tri(c, a, 5, -5, 6, -13, 10, -6); tri(c, a, 10, -6, 14, -12, 13, -3); E(c, 10, -3, 1.8, 1.8, '#ff5252'); E(c, 12, 1, 1.5, 1, '#fff'); },
+    papel(c, t, a, b) { const w = Math.sin(t * 5) * 2; tri(c, a, 19, 0, -17, -12 + w, -8, 0); tri(c, b, 19, 0, -8, 0, -12, 9 - w); tri(c, '#cfd8dc', 19, 0, -8, 0, -17, -4); },
+    bexiga(c, t, a, b) { const w = Math.sin(t * 4) * 3; c.strokeStyle = '#444'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 12); c.quadraticCurveTo(w * 2, 18, -w, 27); c.stroke(); EB(c, 0, -1, 10, 13, a); tri(c, a, -3, 15, 3, 15, 0, 10); E(c, -4, -6, 2.5, 4, b); },
+    pipa(c, t, a, b) { const w = Math.sin(t * 6) * 4; c.strokeStyle = '#444'; c.lineWidth = 1; c.beginPath(); c.moveTo(-10, 6); c.quadraticCurveTo(-22, 14 + w, -34, 8 - w); c.stroke(); for (const x of [-18, -26, -33]) tri(c, b, x - 3, 8, x + 3, 14, x + 3, 8); tri(c, a, 0, -17, 13, -2, 0, 15, -13, -2); tri(c, b, 0, -17, 13, -2, 0, -2); tri(c, b, 0, -2, 0, 15, -13, -2); },
+    guarda(c, t, a, b) { c.save(); c.rotate(Math.sin(t * 3) * .25); LB(c, 0, -8, 0, 12, 2, '#5d4037'); LB(c, 0, 12, 5, 13, 2, '#5d4037'); c.beginPath(); c.arc(0, -1, 16, 3.1416, 6.2832); c.fillStyle = a; c.fill(); tri(c, b, 0, -17, -6, -1, 6, -1); c.restore(); },
+    aviao(c, t, a, b) { tri(c, b, -17, -2, -25, -14, -10, -3); EB(c, 0, 0, 23, 7, a); tri(c, b, -4, 2, 6, 2, -6, 16, -13, 16); tri(c, b, -2, -4, 8, -4, 2, -14, -4, -14); for (const x of [-2, 5]) E(c, x, -2, 2.4, 2.4, '#4fc3f7'); EB(c, 16, -3, 5, 3, '#b3e5fc'); LB(c, 25, -10 * Math.sin(t * 40), 25, 10 * Math.sin(t * 40), 2.5, '#444'); },
+    jato(c, t, a, b) { for (let i = 0; i < 4; i++) E(c, -30 - i * 8, Math.sin(t * 20 + i), 5 - i, 3.5 - i * .6, i ? '#eceff1' : '#ff9100'); tri(c, b, -16, -2, -26, -15, -18, -15, -7, -3); tri(c, a, 30, 1, 14, -5, -24, -5, -24, 5, 16, 5); tri(c, b, 6, 2, -12, 2, -20, 15, -12, 15); E(c, 15, -2, 5, 2.4, '#4fc3f7'); },
+    heli(c, t, a, b) { LB(c, -10, -2, -28, -5, 4, a); LB(c, -28, -12 * Math.sin(t * 30), -28, 2 + 8 * Math.sin(t * 30), 2, '#333'); EB(c, 3, 1, 15, 10, a); EB(c, 11, -1, 7, 6, b); LB(c, 0, -9, 0, -14, 2, '#333'); LB(c, -24 * Math.cos(t * 30), -14, 24 * Math.cos(t * 30), -14, 2.5, '#222'); LB(c, -8, 15, 14, 15, 2, '#333'); LB(c, -4, 10, -5, 15, 1.5, '#333'); LB(c, 8, 10, 9, 15, 1.5, '#333'); },
+    drone(c, t, a, b) { LB(c, -15, -3, 15, -3, 3, a); for (const x of [-16, 16]) { LB(c, x, -3, x, -9, 2, a); LB(c, x - 9 * Math.cos(t * 40), -9, x + 9 * Math.cos(t * 40), -9, 2, '#607d8b'); } EB(c, 0, 0, 9, 6, a); E(c, 4, 2, 2.8, 2.8, b); LB(c, -5, 5, -8, 10, 1.5, a); LB(c, 5, 5, 8, 10, 1.5, a); },
+    balao(c, t, a, b) { LB(c, -8, 8, -5, 19, 1, '#5d4037'); LB(c, 8, 8, 5, 19, 1, '#5d4037'); EB(c, 0, -6, 15, 18, a); EB(c, 0, -6, 6, 18, b); tri(c, '#8d6e63', -6, 18, 6, 18, 5, 26, -5, 26); E(c, 0, 14, 2.5, 3.5 + Math.sin(t * 15), '#ffab00'); },
+    dirig(c, t, a, b) { tri(c, b, -20, -2, -31, -14, -30, 2); tri(c, b, -20, 4, -31, 16, -28, 2); EB(c, 0, 0, 28, 13, a); LB(c, -20, 0, 26, 0, 3, b); tri(c, '#5d4037', -8, 12, 10, 12, 7, 19, -5, 19); for (const x of [-3, 3]) E(c, x, 15, 1.6, 1.6, '#ffee58'); },
+    foguete(c, t, a, b) { const f = Math.sin(t * 30) * 3; tri(c, '#ff9100', -19, -6, -34 - f, 0, -19, 6); tri(c, '#ffee58', -19, -3, -27 - f, 0, -19, 3); tri(c, b, -10, -7, -20, -15, -20, -5); tri(c, b, -10, 7, -20, 15, -20, 5); EB(c, -2, 0, 18, 8, a); tri(c, b, 12, -6, 26, 0, 12, 6); E(c, 3, 0, 4, 4, '#4fc3f7'); },
+    tapete(c, t, a, b) { c.beginPath(); for (let x = -24; x <= 24; x += 8) c.lineTo(x, Math.sin(t * 7 + x * .15) * 4 - 3); for (let x = 24; x >= -24; x -= 8) c.lineTo(x, Math.sin(t * 7 + x * .15) * 4 + 6); c.closePath(); c.fillStyle = a; c.fill(); c.strokeStyle = b; c.lineWidth = 2.5; c.stroke(); for (const x of [-12, 0, 12]) E(c, x, Math.sin(t * 7 + x * .15) * 4 + 1.5, 3, 2.5, b); for (const x of [-27, 27]) LB(c, x, -1, x + (x < 0 ? -4 : 4), 6, 1.5, b); },
+    asad(c, t, a, b) { LB(c, 0, -6, -5, 9, 1, '#333'); LB(c, 8, -5, 0, 9, 1, '#333'); tri(c, a, 24, -4, -23, -17, -10, -3); tri(c, b, 24, -4, -10, -3, -25, 2); LB(c, -9, 11, 7, 9, 4, '#37474f'); E(c, 10, 8, 3.5, 3.5, '#ffcc80'); },
+    paraq(c, t, a, b) { for (const x of [-15, 0, 15]) LB(c, x, -7, 0, 12, .8, '#333'); c.beginPath(); c.arc(0, -7, 17, 3.1416, 6.2832); c.fillStyle = a; c.fill(); c.stroke(); tri(c, b, 0, -24, -6, -7, 6, -7); E(c, 0, 12, 4, 4, '#ffcc80'); LB(c, 0, 16, 0, 23, 4, '#1565c0'); },
+    bruxa(c, t, a, b) { LB(c, -10, 7, 24, 3, 3, '#8d5a2b'); tri(c, '#d9a441', -10, 7, -29, -1, -27, 9, -30, 16); tri(c, a, -8, 6, 2, -10, 8, 6); tri(c, '#311b92', -3, -4, -20 - Math.sin(t * 9) * 4, 0, -4, 5); E(c, 4, -11, 5, 5, b); tri(c, '#111', -4, -14, 13, -14, 0, -28); LB(c, 4, 1, 14, 3, 2.5, '#111'); olho(c, 6, -11, 1.5); },
+    ovni(c, t, a, b) { c.globalAlpha = .25; tri(c, b, -8, 6, 8, 6, 17, 24, -17, 24); c.globalAlpha = 1; EB(c, 0, -5, 10, 9, '#b3e5fc'); EB(c, 0, -5, 4, 4.5, b); EB(c, 0, 2, 23, 7, a); for (let i = -2; i <= 2; i++) E(c, i * 9, 3, 2, 2, Math.sin(t * 10 + i) > 0 ? b : '#ff1744'); },
+    satel(c, t, a, b) { LB(c, -24, 0, 24, 0, 2, '#90a4ae'); for (const x of [-18, 18]) { tri(c, b, x - 9, -7, x + 9, -7, x + 9, 7, x - 9, 7); LB(c, x, -7, x, 7, 1, '#90caf9'); } EB(c, 0, 0, 8, 9, a); LB(c, 0, -9, 4, -16, 1.5, '#cfd8dc'); E(c, 4, -16, 2.5, 2.5, Math.sin(t * 8) > 0 ? '#ff1744' : '#fff'); },
+    treno(c, t, a, b) { LB(c, -20, 13, 14, 13, 2.5, b); LB(c, 14, 13, 20, 7, 2.5, b); tri(c, a, -22, -9, -12, 9, 10, 9, 14, -1, -10, -1); EB(c, -10, -9, 8, 7, '#8d6e63'); LB(c, 10, 2, 17, -2, 1, '#333'); EB(c, 21, -3, 7, 5, '#a1887f'); LB(c, 23, -7, 27, -15, 1.5, '#5d4037'); E(c, 28, -2, 2, 2, '#ff1744'); },
+    cometa(c, t, a, b) { for (let i = 6; i > 0; i--) { c.globalAlpha = .75 - i * .1; E(c, 8 - i * 7, Math.sin(t * 12 + i) * 1.5, 10 - i, 10 - i, a); } c.globalAlpha = 1; tri(c, a, 11, -13, 14, -4, 23, -3, 16, 3, 19, 12, 11, 7, 3, 12, 6, 3, -1, -3, 8, -4); E(c, 11, 0, 4, 4, b); }
+};
 function desenharBicho(c, o, ko, al) {
     const t = ko ? 0 : o.age * (o.z === 'c' ? 1 : 1.2), d = o.d;
     c.save(); c.globalAlpha = al == null ? 1 : al;
-    if (d.rar && !ko) { c.globalAlpha = .2 + .12 * Math.sin(o.age * 7); E(c, o.x, o.y, (d.len * .6 + 8) * o.sc, (d.r + 9) * o.sc, RAR[d.rar][1]); c.globalAlpha = al == null ? 1 : al; }
+    if (d.rar >= 2 && !ko) { c.globalAlpha = .2 + .12 * Math.sin(o.age * 7); E(c, o.x, o.y, (d.len * .6 + 8) * o.sc, (d.r + 9) * o.sc, RAR[d.rar][1]); c.globalAlpha = al == null ? 1 : al; }
     if (o.gold && !ko) { c.globalAlpha = .35 + .2 * Math.sin(o.age * 8); E(c, o.x, o.y, d.len * .6 + 8, d.r + 10, '#ffd54f'); c.globalAlpha = al == null ? 1 : al; }
     if (!ko && o.z === 'g') E(c, o.x, o.y + (d.r + 3) * o.sc, d.len * .5 * o.sc, 3.5 * o.sc, 'rgba(0,0,0,.28)');
     c.translate(o.x, o.y); c.scale(1.22 * o.sc, 1.22 * o.sc); if (o.dir < 0 && !ko) c.scale(-1, 1); c.rotate(o.ang);
-    if (o.tipo === 'pomo') DRAW.pomo(c, t, ko); else if (o.tipo === 'morcegao') DRAW.morcego(c, t, ko); else if (d.asa) DRAW.ave(c, t, ko, d); else if (o.tipo === 'sabia' || o.tipo === 'bemtevi' || o.tipo === 'canario') DRAW.passaro(c, t, ko, d.cor, o.tipo === 'canario' ? .85 : 1); else if (o.tipo === 'sapo') DRAW.sapo(c, t, ko, o); else DRAW[o.tipo](c, t, ko, o);
+    if (d.art === 'p') DRAW.passaro(c, t, ko, d.cor, 1); else if (d.art) ART[d.art](c, t, d.cor[0], d.cor[1]); else if (o.tipo === 'pomo') DRAW.pomo(c, t, ko); else if (o.tipo === 'morcegao') DRAW.morcego(c, t, ko); else if (d.asa) DRAW.ave(c, t, ko, d); else if (o.tipo === 'sabia' || o.tipo === 'bemtevi' || o.tipo === 'canario') DRAW.passaro(c, t, ko, d.cor, o.tipo === 'canario' ? .85 : 1); else if (o.tipo === 'sapo') DRAW.sapo(c, t, ko, o); else DRAW[o.tipo](c, t, ko, o);
     if (!ko && G && G.frz[o.z] > 0) { c.globalAlpha = .5; E(c, 0, 0, d.len * .5 + 4, d.r + 5, '#8fd8ff'); c.globalAlpha = 1; c.strokeStyle = '#e1f5fe'; c.lineWidth = 1.5; c.stroke(); }
     c.restore();
 }
